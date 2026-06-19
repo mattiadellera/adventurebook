@@ -1,6 +1,6 @@
 # AdventureBook 🌍
 
-**Un'app mobile per i viaggi di gruppo — niente più PDF, niente più stampe.**
+**Un'app mobile per i viaggi di gruppo - niente più PDF, niente più stampe.**
 
 AdventureBook trasforma il classico file Word dell'itinerario in una web app mobile interattiva che ogni partecipante può aprire dal telefono. Nessuna installazione, nessun account, funziona offline.
 
