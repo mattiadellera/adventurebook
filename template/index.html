@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<!--
+  ╔═══════════════════════════════════════════════════════════╗
+  ║                      ADVENTUREBOOK                       ║
+  ║              Template per viaggi di gruppo               ║
+  ║          github.com/tuousername/adventurebook             ║
+  ╠═══════════════════════════════════════════════════════════╣
+  ║  COME USARE QUESTO TEMPLATE                              ║
+  ║                                                          ║
+  ║  1. Cerca tutti i commenti "✏️ MODIFICA:" nel file.      ║
+  ║     Quelli sono i punti che devi cambiare.               ║
+  ║                                                          ║
+  ║  2. Sostituisci i dati del viaggio d'esempio (Giappone)  ║
+  ║     con quelli del tuo viaggio.                          ║
+  ║                                                          ║
+  ║  3. Cambia i COLORI nella sezione :root { } qui sotto.   ║
+  ║                                                          ║
+  ║  4. Rimuovi le giornate di esempio e aggiungi le tue.    ║
+  ║                                                          ║
+  ║  5. Carica su GitHub Pages e condividi il link.          ║
+  ╚═══════════════════════════════════════════════════════════╝
+
+  STRUTTURA DEL FILE:
+  ├── <style>          → CSS con variabili colore personalizzabili
+  ├── HERO             → Nome viaggio, date, coordinatore
+  ├── #s-itinerario   → Giornate filtrabili per destinazione
+  ├── #s-voli         → Tutti i voli
+  ├── #s-escursioni   → Budget diviso per categoria
+  ├── #s-info         → Info pratiche (documenti, corrente, sicurezza…)
+  ├── #s-bagagli      → Checklist interattiva
+  └── <script>        → Navigazione, filtri, toggle cards
+-->
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+<!-- ✏️ MODIFICA: colore barra di stato browser (usa il colore principale del tuo viaggio) -->
+<meta name="theme-color" content="#1a1a2e">
+
+<!-- ✏️ MODIFICA: titolo scheda browser e home screen -->
+<title>🗾 Giappone 2026</title>
+
+<style>
+  /* ══════════════════════════════════════════════════
+     COLORI — ✏️ MODIFICA: cambia questi valori
+     per adattare il tema alla destinazione.
+
+     Suggerimento: usa 4-5 colori, uno per tappa.
+     Puoi trovare codici colore su coolors.co
+  ══════════════════════════════════════════════════ */
+  :root {
+    /* ── Colori per destinazione (4 tappe) ── */
+    /* ✏️ MODIFICA: rinomina e cambia i colori */
+    --dest1: #c0392b;   /* Tappa 1 – Tokyo  (rosso Hinomaru) */
+    --dest2: #8e44ad;   /* Tappa 2 – Kyoto  (violetto tempio) */
+    --dest3: #27ae60;   /* Tappa 3 – Osaka  (verde) */
+    --dest4: #2980b9;   /* Tappa 4 – Hiroshima (blu) */
+
+    /* ── Colori base (non toccare se non sai cosa stai facendo) ── */
+    --bg: #f0f2f7;
+    --card: #ffffff;
+    --card2: #f7f8fc;
+    --border: #dde1ea;
+    --text: #1a1c2e;
+    --muted: #6b7280;
+    --accent: #1a1a2e;   /* ✏️ MODIFICA: colore principale (es. il più scuro della destinazione) */
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --nav-h: 64px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overscroll-behavior: none;
+  }
+
+  /* ── HERO ──
+     ✏️ MODIFICA: cambia il colore di sfondo dell'header
+     con un colore legato alla destinazione
+  ── */
+  .hero {
+    background: #1a1a2e;   /* ✏️ MODIFICA: colore hero */
+    padding: 14px 16px 12px;
+    text-align: center;
+    position: relative;
+    color: #fff;
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    bottom: -1px; left: 0; right: 0;
+    height: 12px;
+    background: var(--bg);
+    border-radius: 12px 12px 0 0;
+  }
+  .hero h1 { font-size: 1.05rem; font-weight: 800; color: #fff; text-shadow: 0 1px 6px rgba(0,0,0,0.4); line-height: 1.2; margin: 0; }
+  .hero p { font-size: 0.8rem; color: rgba(255,255,255,0.9); margin: 2px 0 0; line-height: 1.2; }
+  .hero-dates { display: inline-block; background: rgba(0,0,0,0.25); border-radius: 20px; padding: 3px 12px; font-size: 0.7rem; margin-top: 6px; color: rgba(255,255,255,0.92); }
+  .hero-coord { font-size: 0.68rem; color: rgba(255,255,255,0.7); margin-top: 5px; margin-bottom: 10px; font-style: italic; }
+
+  /* ── LAYOUT ── */
+  .page-wrap { height: 100vh; display: flex; flex-direction: column; }
+  .scroll-area { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding-bottom: calc(var(--nav-h) + var(--safe-bottom) + 16px); }
+
+  /* ── BOTTOM NAV ──
+     ✏️ MODIFICA: cambia i colori della barra di navigazione
+     "background" = sfondo nav | "border-top" = linea decorativa
+  ── */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: #1a1a2e;         /* ✏️ MODIFICA: sfondo nav */
+    border-top: 3px solid #c0392b; /* ✏️ MODIFICA: linea colore tappa 1 */
+    box-shadow: 0 -4px 20px rgba(0,0,0,0.25);
+    display: flex;
+    padding-bottom: var(--safe-bottom);
+    z-index: 200;
+    gap: 4px;
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+  .nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 8px 2px 6px; border: none; background: none; color: rgba(255,255,255,0.55); cursor: pointer; min-height: var(--nav-h); transition: all 0.18s; border-radius: 12px; margin: 6px 0 4px; }
+  .nav-item.active { color: #1a1a2e; background: #c0392b; box-shadow: 0 2px 12px rgba(192,57,43,0.5); } /* ✏️ MODIFICA: colore tab attivo */
+  .nav-icon { font-size: 1.25rem; line-height: 1; }
+  .nav-label { font-size: 0.58rem; font-weight: 800; margin-top: 3px; letter-spacing: 0.3px; text-transform: uppercase; }
+
+  /* ── SECTIONS ── */
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* ── SUMMARY GRID (5 pillole in cima) ── */
+  .summary-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; padding: 12px 12px 4px; }
+  .sum-pill { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 8px 4px; text-align: center; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+  .sum-num { font-size: 1.1rem; font-weight: 900; color: var(--accent); line-height: 1; }
+  .sum-lbl { font-size: 0.58rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.2px; margin-top: 2px; }
+
+  /* ── FILTRI DESTINAZIONE ── */
+  .dest-wrap { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 10px 12px 6px; }
+  .dest-chip { padding: 7px 4px; border-radius: 18px; font-size: 0.73rem; font-weight: 700; border: 1.5px solid var(--border); background: var(--card); color: var(--muted); cursor: pointer; transition: all 0.15s; text-align: center; white-space: nowrap; }
+  .dest-chip.active-chip { background: #003580 !important; color: #fff !important; border-color: transparent !important; }
+
+  /* ── DAY CARDS ──
+     Ogni card ha un bordo sinistro colorato per destinazione.
+     I colori qui sotto corrispondono alle variabili --dest1/2/3/4.
+     ✏️ MODIFICA: rinomina i data-dest se cambi i nomi delle tappe.
+  ── */
+  .day-list { padding: 4px 12px; display: flex; flex-direction: column; gap: 8px; }
+  .day-card { background: var(--card); border-radius: 14px; border: 1px solid var(--border); overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+  .day-card[data-dest="tappa1"]   { border-left: 3px solid var(--dest1); }
+  .day-card[data-dest="tappa2"]   { border-left: 3px solid var(--dest2); }
+  .day-card[data-dest="tappa3"]   { border-left: 3px solid var(--dest3); }
+  .day-card[data-dest="tappa4"]   { border-left: 3px solid var(--dest4); }
+  .day-card[data-dest="transito"] { border-left: 3px solid #9ca3af; }
+  .day-card.hidden { display: none; }
+
+  .day-header { display: flex; align-items: center; gap: 10px; padding: 12px 14px; cursor: pointer; user-select: none; -webkit-user-select: none; }
+  .day-dot { width: 34px; height: 34px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1rem; flex-shrink: 0; }
+  .day-card[data-dest="tappa1"]   .day-dot { background: rgba(192,57,43,0.12); }
+  .day-card[data-dest="tappa2"]   .day-dot { background: rgba(142,68,173,0.12); }
+  .day-card[data-dest="tappa3"]   .day-dot { background: rgba(39,174,96,0.12); }
+  .day-card[data-dest="tappa4"]   .day-dot { background: rgba(41,128,185,0.12); }
+  .day-card[data-dest="transito"] .day-dot { background: rgba(156,163,175,0.2); }
+
+  .day-meta { flex: 1; min-width: 0; }
+  .day-date  { font-size: 0.72rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; }
+  .day-title { font-size: 0.96rem; font-weight: 700; margin-top: 2px; line-height: 1.3; }
+  .day-pills { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 4px; }
+  .pill { font-size: 0.62rem; font-weight: 700; padding: 2px 7px; border-radius: 8px; text-transform: uppercase; }
+  .pill-volo { background: rgba(41,128,185,0.1); color: #2980b9; }
+  .pill-tour { background: rgba(0,53,128,0.1); color: var(--accent); }
+  .pill-warn { background: rgba(220,38,38,0.1); color: #dc2626; }
+  .pill-free { background: rgba(39,174,96,0.1); color: #27ae60; }
+
+  .day-chevron { color: var(--muted); font-size: 0.8rem; transition: transform 0.2s; flex-shrink: 0; }
+  .day-chevron.open { transform: rotate(180deg); }
+
+  .day-body { display: none; padding: 0 14px 14px; border-top: 1px solid var(--border); }
+  .day-body.open { display: block; }
+
+  /* ── FLIGHT BOX ── */
+  .flight-box { background: rgba(41,128,185,0.05); border: 1px solid rgba(41,128,185,0.18); border-radius: 10px; padding: 11px 12px; margin: 10px 0; }
+  .f-leg { display: flex; align-items: center; margin-bottom: 4px; }
+  .f-leg:last-child { margin-bottom: 0; }
+  .f-city { flex: 1; }
+  .f-city-name { font-size: 0.75rem; font-weight: 700; color: #2980b9; }
+  .f-city-time { font-size: 0.95rem; font-weight: 800; }
+  .f-mid { text-align: center; flex: 1.2; }
+  .f-mid-code { font-size: 0.62rem; color: var(--muted); display: block; }
+  .f-mid-line { color: var(--muted); font-size: 0.7rem; }
+  .f-city.right { text-align: right; }
+  .f-scalo { margin: 5px 0; padding: 4px 10px; background: rgba(0,0,0,0.05); border-radius: 6px; font-size: 0.72rem; color: var(--muted); text-align: center; }
+  .f-scalo.warn { background: rgba(220,38,38,0.08); color: #dc2626; font-weight: 700; }
+
+  /* ── HOTEL ── */
+  .hotel-row { display: flex; align-items: flex-start; gap: 8px; background: rgba(39,174,96,0.07); border: 1px solid rgba(39,174,96,0.2); border-radius: 9px; padding: 9px 12px; margin: 8px 0; font-size: 0.82rem; line-height: 1.5; }
+  .hotel-nights { color: var(--muted); font-size: 0.72rem; }
+
+  /* ── ALERT ── */
+  .alert-box { border-radius: 9px; padding: 10px 12px; margin: 8px 0; font-size: 0.8rem; line-height: 1.55; }
+  .alert-box.orange { background: rgba(0,53,128,0.05); border: 1px solid rgba(0,53,128,0.2); }
+  .alert-box.blue   { background: rgba(41,128,185,0.07); border: 1px solid rgba(41,128,185,0.2); }
+  .alert-box.red    { background: rgba(220,38,38,0.07);  border: 1px solid rgba(220,38,38,0.2); }
+  .alert-title { font-weight: 800; font-size: 0.78rem; margin-bottom: 3px; }
+  .alert-box.orange .alert-title { color: #1a1a2e; }
+  .alert-box.blue   .alert-title { color: #2980b9; }
+  .alert-box.red    .alert-title { color: #dc2626; }
+
+  /* ── ACTIVITIES ── */
+  .act-list { margin: 8px 0; }
+  .act-item { display: flex; gap: 8px; padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 0.86rem; line-height: 1.5; }
+  .act-item:last-child { border-bottom: none; }
+  .act-icon { flex-shrink: 0; font-size: 0.95rem; margin-top: 1px; }
+  .act-text { color: #374151; }
+  .act-text strong { color: var(--text); }
+
+  /* ── COST ROWS ── */
+  .cost-list { margin: 8px 0; }
+  .cost-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border); gap: 8px; }
+  .cost-row:last-child { border-bottom: none; }
+  .cost-name { font-size: 0.84rem; flex: 1; line-height: 1.4; }
+  .cost-sub  { font-size: 0.7rem; color: var(--muted); margin-top: 1px; }
+  .cost-price { background: var(--card2); border-radius: 7px; padding: 4px 9px; text-align: right; flex-shrink: 0; }
+  .cost-brl { font-size: 0.65rem; color: var(--muted); }   /* rinomina .cost-brl se usi altra valuta locale */
+  .cost-eur { font-size: 0.85rem; font-weight: 800; color: var(--accent); }
+  .cost-price.opt .cost-eur { color: var(--muted); }
+
+  .body-text { font-size: 0.86rem; color: #4b5563; line-height: 1.6; margin: 7px 0; }
+  .body-text strong { color: var(--text); }
+  .sub-heading { font-size: 0.76rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: var(--accent); margin: 12px 0 5px; }
+
+  /* ── SECTION HEADER ── */
+  .sec-header { padding: 16px 12px 4px; }
+  .sec-title  { font-size: 1.05rem; font-weight: 800; }
+  .sec-sub    { font-size: 0.8rem; color: var(--muted); margin-top: 4px; line-height: 1.5; }
+
+  /* ── VOLI ── */
+  .flight-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; margin: 8px 12px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+  .flight-card-head { padding: 10px 14px; background: rgba(41,128,185,0.07); border-bottom: 1px solid var(--border); font-size: 0.76rem; font-weight: 700; color: #2980b9; }
+  .flight-card-body { padding: 11px 14px; }
+  .volo-leg { display: flex; align-items: center; gap: 6px; margin-bottom: 5px; }
+  .volo-leg:last-child { margin-bottom: 0; }
+  .volo-city { font-weight: 800; font-size: 0.95rem; }
+  .volo-time { font-size: 0.75rem; color: var(--muted); display: block; }
+  .volo-arrow { flex: 1; text-align: center; color: #2980b9; }
+  .volo-num { font-size: 0.68rem; background: rgba(41,128,185,0.1); color: #2980b9; padding: 2px 6px; border-radius: 5px; font-weight: 700; white-space: nowrap; }
+  .volo-scalo { margin: 5px 0; text-align: center; font-size: 0.72rem; color: var(--muted); }
+  .volo-scalo.warn { color: #dc2626; font-weight: 700; }
+
+  /* ── BUDGET ── */
+  .budget-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; margin: 8px 12px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+  .budget-card-head { padding: 10px 14px; background: rgba(0,53,128,0.05); border-bottom: 1px solid var(--border); font-size: 0.76rem; font-weight: 700; color: var(--accent); }
+  .budget-row-m { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; border-bottom: 1px solid var(--border); gap: 8px; }
+  .budget-row-m:last-child { border-bottom: none; }
+  .b-name { font-size: 0.82rem; flex: 1; line-height: 1.4; }
+  .b-dest { font-size: 0.68rem; color: var(--muted); margin-top: 1px; }
+  .b-price { font-size: 0.86rem; font-weight: 800; color: var(--accent); white-space: nowrap; }
+  .b-price.opt { color: var(--muted); }
+  .budget-total-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; background: rgba(0,53,128,0.06); border-top: 1px solid rgba(0,53,128,0.15); }
+  .bt-label  { font-size: 0.8rem; font-weight: 700; }
+  .bt-amount { font-size: 1.2rem; font-weight: 900; color: var(--accent); }
+
+  /* ── CHECKLIST ── */
+  .check-group-m { background: var(--card); border: 1px solid var(--border); border-radius: 14px; margin: 8px 12px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+  .check-group-head { padding: 10px 14px; font-size: 0.76rem; font-weight: 700; color: var(--accent); border-bottom: 1px solid var(--border); background: rgba(0,53,128,0.04); }
+  .check-item-m { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-bottom: 1px solid var(--border); cursor: pointer; -webkit-user-select: none; user-select: none; }
+  .check-item-m:last-child { border-bottom: none; }
+  .check-item-m input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--accent); cursor: pointer; flex-shrink: 0; }
+  .check-item-m label { font-size: 0.9rem; cursor: pointer; line-height: 1.4; flex: 1; }
+  .check-item-m input:checked + label { text-decoration: line-through; color: var(--muted); }
+
+  /* ── INFO CARDS ── */
+  .info-grid { padding: 0 12px; display: flex; flex-direction: column; gap: 8px; }
+  .info-card-m { background: var(--card); border: 1px solid var(--border); border-radius: 13px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+  .info-card-head { padding: 10px 14px; font-size: 0.76rem; font-weight: 700; color: var(--accent); background: rgba(0,53,128,0.04); border-bottom: 1px solid var(--border); }
+  .info-item { display: flex; justify-content: space-between; align-items: flex-start; padding: 9px 14px; border-bottom: 1px solid var(--border); font-size: 0.86rem; gap: 8px; }
+  .info-item:last-child { border-bottom: none; }
+  .info-item .lbl { color: var(--muted); flex-shrink: 0; }
+  .info-item .val { font-weight: 600; text-align: right; }
+</style>
+</head>
+<body>
+<div class="page-wrap">
+  <div class="scroll-area" id="scrollArea">
+
+    <!-- ════════════════════════════════════════
+         HERO – intestazione del viaggio
+         ✏️ MODIFICA: emoji bandiera, nome viaggio,
+         sottotitolo, date e nome coordinatore
+    ════════════════════════════════════════ -->
+    <div class="hero">
+      <h1>🗾 Giappone 2026</h1>
+      <p>Tokyo · Kyoto · Osaka · Hiroshima</p>
+      <!-- ✏️ MODIFICA: date e durata -->
+      <div class="hero-dates">✈️ 1 → 16 Aprile · 16 giorni</div>
+      <!-- ✏️ MODIFICA: nome coordinatore -->
+      <div class="hero-coord">Coordinatore: Mario Rossi</div>
+    </div>
+
+    <!-- ════ ITINERARIO ════ -->
+    <div class="section active" id="s-itinerario">
+
+      <!-- Riquadri sommario – 5 numeri in evidenza -->
+      <!-- ✏️ MODIFICA: aggiorna i numeri con quelli reali del tuo viaggio -->
+      <div class="summary-grid">
+        <div class="sum-pill"><div class="sum-num">16</div><div class="sum-lbl">Giorni</div></div>
+        <div class="sum-pill"><div class="sum-num">4</div><div class="sum-lbl">Tappe</div></div>
+        <div class="sum-pill"><div class="sum-num">6</div><div class="sum-lbl">Voli</div></div>
+        <div class="sum-pill"><div class="sum-num">12</div><div class="sum-lbl">Persone</div></div>
+        <div class="sum-pill"><div class="sum-num">5</div><div class="sum-lbl">Hotel</div></div>
+      </div>
+
+      <!-- Filtri per destinazione
+           ✏️ MODIFICA:
+           - Rinomina i data-dest e il testo dei bottoni
+           - Aggiungi/rimuovi chip se hai più/meno tappe
+           - Il valore data-dest deve corrispondere al data-dest delle day-card sotto
+      -->
+      <div class="dest-wrap">
+        <button class="dest-chip active-chip" data-dest="all"      onclick="filterDest('all',this)">Tutti</button>
+        <button class="dest-chip"             data-dest="tappa1"   onclick="filterDest('tappa1',this)">🏙️ Tokyo</button>
+        <button class="dest-chip"             data-dest="tappa2"   onclick="filterDest('tappa2',this)">⛩️ Kyoto</button>
+        <button class="dest-chip"             data-dest="tappa3"   onclick="filterDest('tappa3',this)">🏮 Osaka</button>
+        <button class="dest-chip"             data-dest="tappa4"   onclick="filterDest('tappa4',this)">☮️ Hiroshima</button>
+        <button class="dest-chip"             data-dest="transito" onclick="filterDest('transito',this)">✈️ Transiti</button>
+      </div>
+
+      <div class="day-list">
+
+        <!-- ════════════════════════════════════════
+             GIORNATA TIPO: VOLO DI PARTENZA
+             ✏️ MODIFICA: data, titolo, orari volo
+             data-dest="transito" → compare nel filtro ✈️ Transiti
+             data-volo="true" → viene incluso nel filtro Transiti
+        ════════════════════════════════════════ -->
+        <div class="day-card" data-dest="transito" data-volo="true">
+          <div class="day-header" onclick="toggleDay(this)">
+            <div class="day-dot">✈️</div>
+            <div class="day-meta">
+              <!-- ✏️ MODIFICA: data e giorno della settimana -->
+              <div class="day-date">1 Aprile – Mercoledì</div>
+              <div class="day-title">Partenza da Milano</div>
+              <div class="day-pills"><span class="pill pill-volo">Volo</span><span class="pill pill-warn">Notte in volo</span></div>
+            </div>
+            <div class="day-chevron">▼</div>
+          </div>
+          <div class="day-body">
+            <!-- Flight box: scatola con dettaglio volo
+                 ✏️ MODIFICA: codici aeroporto, orari, numero volo, durata
+                 Aggiungi blocchi <div class="f-scalo"> per i scali intermedi -->
+            <div class="flight-box">
+              <div class="f-leg">
+                <div class="f-city"><div class="f-city-name">MXP</div><div class="f-city-time">12:30</div></div>
+                <div class="f-mid"><span class="f-mid-code">AZ 788 · 13h</span><div class="f-mid-line">──✈──</div></div>
+                <div class="f-city right"><div class="f-city-name">HND</div><div class="f-city-time">08:30+1</div></div>
+              </div>
+            </div>
+            <!-- Alert box: note importanti della giornata
+                 Tipi: .orange (info), .blue (consiglio), .red (attenzione)
+                 ✏️ MODIFICA: testo del brief -->
+            <div class="alert-box orange">
+              <div class="alert-title">🧠 Brief</div>
+              Arrivare in aeroporto con 3 ore di anticipo · Cambio yen all'arrivo all'aeroporto · Transfer hotel prenotato
+            </div>
+            <!-- Cost list: costi della giornata -->
+            <!-- ✏️ MODIFICA: aggiungi/rimuovi righe di costo -->
+            <div class="cost-list">
+              <div class="cost-row">
+                <div>
+                  <div class="cost-name">Transfer aeroporto Haneda → hotel</div>
+                  <div class="cost-sub">Limousine bus · cassa comune</div>
+                </div>
+                <div class="cost-price"><div class="cost-brl">3.200 ¥</div><div class="cost-eur">€20</div></div>
+              </div>
+            </div>
+            <!-- Hotel row: mostra dove si dorme -->
+            <!-- ✏️ MODIFICA: nome hotel, notti, prezzo/notte -->
+            <div class="hotel-row">🛏️ <span><strong>Hotel:</strong> Shinjuku Washington Hotel <span class="hotel-nights">· 5 notti · €90/notte</span></span></div>
+          </div>
+        </div>
+
+        <!-- ════════════════════════════════════════
+             GIORNATA TIPO: GIORNATA LIBERA
+             data-dest="tappa1" → tappa 1 (Tokyo)
+        ════════════════════════════════════════ -->
+        <div class="day-card" data-dest="tappa1">
+          <div class="day-header" onclick="toggleDay(this)">
+            <div class="day-dot">🗼</div>
+            <div class="day-meta">
+              <!-- ✏️ MODIFICA: data e titolo giornata -->
+              <div class="day-date">2 Aprile – Giovedì</div>
+              <div class="day-title">Tokyo – Primo contatto</div>
+              <div class="day-pills"><span class="pill pill-free">Libero</span></div>
+            </div>
+            <div class="day-chevron">▼</div>
+          </div>
+          <div class="day-body">
+            <!-- ✏️ MODIFICA: testo introduttivo della giornata -->
+            <div class="body-text">Giornata di ambientamento dopo il lungo volo. Recupero jet lag e prima esplorazione a piedi.</div>
+            <!-- Act list: lista attività della giornata -->
+            <!-- ✏️ MODIFICA: emoji, nome attività, descrizione -->
+            <div class="act-list">
+              <div class="act-item"><span class="act-icon">🗼</span><div class="act-text"><strong>Tokyo Tower</strong> – icona della città, vista panoramica.</div></div>
+              <div class="act-item"><span class="act-icon">⛩️</span><div class="act-text"><strong>Santuario Meiji Jingū</strong> – foresta urbana nel cuore di Harajuku.</div></div>
+              <div class="act-item"><span class="act-icon">🛍️</span><div class="act-text"><strong>Harajuku / Takeshita Street</strong> – street food e moda giapponese.</div></div>
+              <div class="act-item"><span class="act-icon">🌆</span><div class="act-text"><strong>Shibuya Crossing</strong> – l'incrocio più famoso del mondo, tramonto.</div></div>
+            </div>
+            <div class="hotel-row">🛏️ <span><strong>Hotel:</strong> Shinjuku Washington Hotel <span class="hotel-nights">· 5 notti · €90/notte</span></span></div>
+          </div>
+        </div>
+
+        <!-- ════════════════════════════════════════
+             GIORNATA TIPO: TOUR GUIDATO CON COSTI
+             data-dest="tappa1" → ancora a Tokyo
+        ════════════════════════════════════════ -->
+        <div class="day-card" data-dest="tappa1">
+          <div class="day-header" onclick="toggleDay(this)">
+            <div class="day-dot">🎎</div>
+            <div class="day-meta">
+              <!-- ✏️ MODIFICA: data e titolo -->
+              <div class="day-date">3 Aprile – Venerdì</div>
+              <div class="day-title">Asakusa · Akihabara · Ueno</div>
+              <div class="day-pills"><span class="pill pill-tour">Tour guidato</span></div>
+            </div>
+            <div class="day-chevron">▼</div>
+          </div>
+          <div class="day-body">
+            <div class="act-list">
+              <div class="act-item"><span class="act-icon">🏯</span><div class="act-text"><strong>Senso-ji</strong> – il tempio più antico di Tokyo, mattina presto per evitare la folla.</div></div>
+              <div class="act-item"><span class="act-icon">🤖</span><div class="act-text"><strong>Akihabara</strong> – il quartiere dell'elettronica e dell'anime.</div></div>
+              <div class="act-item"><span class="act-icon">🌸</span><div class="act-text"><strong>Parco Ueno</strong> – museo nazionale, zoo, stagno dei loti.</div></div>
+            </div>
+            <!-- ✏️ MODIFICA: lista costi della giornata
+                 Struttura di ogni riga:
+                 .cost-name = nome costo
+                 .cost-sub = nota (valuta locale, chi paga)
+                 .cost-brl = prezzo valuta locale (rinomina se non è BRL)
+                 .cost-eur = prezzo in euro
+                 Aggiungi class="opt" a .cost-price per i costi opzionali (grigi) -->
+            <div class="cost-list">
+              <div class="cost-row">
+                <div>
+                  <div class="cost-name">City Tour guidato Tokyo 8h</div>
+                  <div class="cost-sub">guida locale inclusa · cassa comune</div>
+                </div>
+                <div class="cost-price"><div class="cost-brl">12.000 ¥</div><div class="cost-eur">€75</div></div>
+              </div>
+              <div class="cost-row">
+                <div>
+                  <div class="cost-name">Ingresso Senso-ji (tesoro)</div>
+                  <div class="cost-sub">opzionale</div>
+                </div>
+                <div class="cost-price opt"><div class="cost-brl">500 ¥</div><div class="cost-eur">€3</div></div>
+              </div>
+            </div>
+            <div class="hotel-row">🛏️ <span><strong>Hotel:</strong> Shinjuku Washington Hotel <span class="hotel-nights">· 5 notti · €90/notte</span></span></div>
+          </div>
+        </div>
+
+        <!-- ════════════════════════════════════════
+             GIORNATA TIPO: TRANSITO INTERNO
+             Spostamento tra due tappe
+             data-dest="transito" + data-volo="true"
+        ════════════════════════════════════════ -->
+        <div class="day-card" data-dest="transito" data-volo="true">
+          <div class="day-header" onclick="toggleDay(this)">
+            <div class="day-dot">🚄</div>
+            <div class="day-meta">
+              <!-- ✏️ MODIFICA: data e rotta del transito -->
+              <div class="day-date">6 Aprile – Lunedì</div>
+              <div class="day-title">Tokyo → Kyoto in Shinkansen</div>
+              <div class="day-pills"><span class="pill pill-volo">Transito</span></div>
+            </div>
+            <div class="day-chevron">▼</div>
+          </div>
+          <div class="day-body">
+            <!-- Per i transiti in treno puoi usare il flight-box adattato -->
+            <div class="flight-box">
+              <div class="f-leg">
+                <div class="f-city"><div class="f-city-name">Tokyo</div><div class="f-city-time">09:00</div></div>
+                <div class="f-mid"><span class="f-mid-code">Nozomi 17 · 2h15</span><div class="f-mid-line">──🚄──</div></div>
+                <div class="f-city right"><div class="f-city-name">Kyoto</div><div class="f-city-time">11:15</div></div>
+              </div>
+            </div>
+            <div class="alert-box blue">
+              <div class="alert-title">🎫 JR Pass</div>
+              Convalidare il JR Pass prima di salire sul treno · Riservare il posto con anticipo
+            </div>
+            <div class="cost-list">
+              <div class="cost-row">
+                <div>
+                  <div class="cost-name">Shinkansen Tokyo → Kyoto (JR Pass)</div>
+                  <div class="cost-sub">coperto dal JR Pass · già incluso nel preventivo</div>
+                </div>
+                <div class="cost-price"><div class="cost-eur">€0</div></div>
+              </div>
+            </div>
+            <!-- ✏️ MODIFICA: cambio hotel -->
+            <div class="hotel-row">🛏️ <span><strong>Hotel:</strong> Kyoto Granbell Hotel <span class="hotel-nights">· 4 notti · €95/notte</span></span></div>
+          </div>
+        </div>
+
+        <!-- ════════════════════════════════════════
+             GIORNATA TIPO: TAPPA 2 (Kyoto)
+             data-dest="tappa2"
+        ════════════════════════════════════════ -->
+        <div class="day-card" data-dest="tappa2">
+          <div class="day-header" onclick="toggleDay(this)">
+            <div class="day-dot">⛩️</div>
+            <div class="day-meta">
+              <!-- ✏️ MODIFICA: -->
+              <div class="day-date">7 Aprile – Martedì</div>
+              <div class="day-title">Fushimi Inari · Arashiyama</div>
+              <div class="day-pills"><span class="pill pill-tour">Tour guidato</span></div>
+            </div>
+            <div class="day-chevron">▼</div>
+          </div>
+          <div class="day-body">
+            <div class="act-list">
+              <div class="act-item"><span class="act-icon">⛩️</span><div class="act-text"><strong>Fushimi Inari Taisha</strong> – migliaia di torii arancioni sul monte Inari.</div></div>
+              <div class="act-item"><span class="act-icon">🎋</span><div class="act-text"><strong>Foresta di bambù di Arashiyama</strong> – esperienza unica all'alba.</div></div>
+              <div class="act-item"><span class="act-icon">🚣</span><div class="act-text"><strong>Gita in barca sul fiume Ōi</strong> – opzionale, prenotabile in loco.</div></div>
+            </div>
+            <div class="cost-list">
+              <div class="cost-row">
+                <div>
+                  <div class="cost-name">Cerimonia del tè tradizionale</div>
+                  <div class="cost-sub">cassa comune · durata 1h</div>
+                </div>
+                <div class="cost-price"><div class="cost-brl">3.800 ¥</div><div class="cost-eur">€24</div></div>
+              </div>
+              <div class="cost-row">
+                <div>
+                  <div class="cost-name">Gita in barca Arashiyama</div>
+                  <div class="cost-sub">opzionale · pagamento individuale</div>
+                </div>
+                <div class="cost-price opt"><div class="cost-brl">4.100 ¥</div><div class="cost-eur">€26</div></div>
+              </div>
+            </div>
+            <div class="hotel-row">🛏️ <span><strong>Hotel:</strong> Kyoto Granbell Hotel <span class="hotel-nights">· 4 notti · €95/notte</span></span></div>
+          </div>
+        </div>
+
+        <!-- ════════════════════════════════════════
+             GIORNATA TIPO: TAPPA 3 (Osaka)
+             data-dest="tappa3"
+             Nota: stessa struttura, basta cambiare il data-dest
+        ════════════════════════════════════════ -->
+        <div class="day-card" data-dest="tappa3">
+          <div class="day-header" onclick="toggleDay(this)">
+            <div class="day-dot">🏮</div>
+            <div class="day-meta">
+              <div class="day-date">11 Aprile – Sabato</div>
+              <div class="day-title">Osaka – Dotonbori e street food</div>
+              <div class="day-pills"><span class="pill pill-free">Libero + mercato</span></div>
+            </div>
+            <div class="day-chevron">▼</div>
+          </div>
+          <div class="day-body">
+            <div class="body-text">Osaka è la capitale del cibo in Giappone. Giornata tra mercati, cibo di strada e il quartiere più animato della città.</div>
+            <div class="act-list">
+              <div class="act-item"><span class="act-icon">🏯</span><div class="act-text"><strong>Castello di Osaka</strong> – parco e museo storico.</div></div>
+              <div class="act-item"><span class="act-icon">🦑</span><div class="act-text"><strong>Dotonbori</strong> – takoyaki, ramen, insegne al neon.</div></div>
+              <div class="act-item"><span class="act-icon">🎡</span><div class="act-text"><strong>Tempozan Marketplace</strong> – acquario e ruota panoramica.</div></div>
+            </div>
+            <div class="hotel-row">🛏️ <span><strong>Hotel:</strong> Cross Hotel Osaka <span class="hotel-nights">· 2 notti · €85/notte</span></span></div>
+          </div>
+        </div>
+
+        <!-- ════════════════════════════════════════
+             GIORNATA TIPO: TAPPA 4 (Hiroshima)
+             Esempio con alert.red (attenzione/avviso)
+        ════════════════════════════════════════ -->
+        <div class="day-card" data-dest="tappa4">
+          <div class="day-header" onclick="toggleDay(this)">
+            <div class="day-dot">☮️</div>
+            <div class="day-meta">
+              <div class="day-date">13 Aprile – Lunedì</div>
+              <div class="day-title">Hiroshima · Miyajima</div>
+              <div class="day-pills"><span class="pill pill-tour">Giornata piena</span></div>
+            </div>
+            <div class="day-chevron">▼</div>
+          </div>
+          <div class="day-body">
+            <!-- Alert rosso per note di sensibilità o attenzione speciale -->
+            <div class="alert-box red">
+              <div class="alert-title">🕊️ Nota</div>
+              Il Memoriale della Pace è un luogo di grande significato storico. Si prega di mantenere un atteggiamento rispettoso e silenzioso.
+            </div>
+            <div class="act-list">
+              <div class="act-item"><span class="act-icon">🕊️</span><div class="act-text"><strong>Memoriale della Pace di Hiroshima</strong> – museo e parco. Visita guidata.</div></div>
+              <div class="act-item"><span class="act-icon">⛩️</span><div class="act-text"><strong>Isola di Miyajima</strong> – torii galleggiante sull'acqua (traghetto incluso).</div></div>
+              <div class="act-item"><span class="act-icon">🦌</span><div class="act-text"><strong>Cervi selvatici di Miyajima</strong> – liberi sull'isola.</div></div>
+            </div>
+            <div class="cost-list">
+              <div class="cost-row">
+                <div>
+                  <div class="cost-name">Traghetto Hiroshima → Miyajima (a/r)</div>
+                  <div class="cost-sub">coperto JR Pass</div>
+                </div>
+                <div class="cost-price"><div class="cost-eur">€0</div></div>
+              </div>
+              <div class="cost-row">
+                <div>
+                  <div class="cost-name">Ingresso Itsukushima-jinja</div>
+                  <div class="cost-sub">cassa comune</div>
+                </div>
+                <div class="cost-price"><div class="cost-brl">500 ¥</div><div class="cost-eur">€3</div></div>
+              </div>
+            </div>
+            <div class="hotel-row">🛏️ <span><strong>Hotel:</strong> Rihga Royal Hotel Hiroshima <span class="hotel-nights">· 2 notti · €80/notte</span></span></div>
+          </div>
+        </div>
+
+        <!-- ════════════════════════════════════════
+             ULTIMA GIORNATA: RIENTRO
+        ════════════════════════════════════════ -->
+        <div class="day-card" data-dest="transito" data-volo="true">
+          <div class="day-header" onclick="toggleDay(this)">
+            <div class="day-dot">🏠</div>
+            <div class="day-meta">
+              <div class="day-date">15 Aprile – Mercoledì</div>
+              <div class="day-title">Rientro a Milano</div>
+              <div class="day-pills"><span class="pill pill-volo">Volo</span></div>
+            </div>
+            <div class="day-chevron">▼</div>
+          </div>
+          <div class="day-body">
+            <div class="flight-box">
+              <div class="f-leg">
+                <div class="f-city"><div class="f-city-name">KIX</div><div class="f-city-time">14:00</div></div>
+                <div class="f-mid"><span class="f-mid-code">AZ 789 · 13h</span><div class="f-mid-line">──✈──</div></div>
+                <div class="f-city right"><div class="f-city-name">MXP</div><div class="f-city-time">18:30</div></div>
+              </div>
+            </div>
+            <div class="alert-box orange"><div class="alert-title">🧠 Brief</div>Ultimi souvenir mattina · Aeroporto KIX con anticipo · Volo lungo, portare cuscino</div>
+          </div>
+        </div>
+
+        <!-- ✏️ MODIFICA: aggiungi qui ulteriori giornate seguendo gli esempi sopra.
+             Copia uno dei blocchi <div class="day-card"> e modificalo. -->
+
+      </div><!-- end day-list -->
+    </div><!-- end s-itinerario -->
+
+    <!-- ════ VOLI ════ -->
+    <div class="section" id="s-voli">
+      <div class="sec-header">
+        <!-- ✏️ MODIFICA: numero voli totali e nota sul vettore -->
+        <div class="sec-title">✈️ Tutti i voli</div>
+        <div class="sec-sub">6 voli totali · Compagnia Alitalia/AZ · JR Pass copre tutti i trasferimenti interni in treno.</div>
+      </div>
+
+      <!-- ✏️ MODIFICA: aggiungi una flight-card per ogni volo/tratta principale -->
+      <div class="flight-card">
+        <div class="flight-card-head">✈️ 1 Aprile – Partenza Italia</div>
+        <div class="flight-card-body">
+          <div class="volo-leg">
+            <div><div class="volo-city">MXP</div><span class="volo-time">12:30</span></div>
+            <div class="volo-arrow">→</div>
+            <div style="text-align:center"><div class="volo-num">AZ 788 · 13h</div></div>
+            <div class="volo-arrow">→</div>
+            <div style="text-align:right"><div class="volo-city">HND</div><span class="volo-time">08:30+1</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flight-card">
+        <div class="flight-card-head">✈️ 6 Aprile – Shinkansen Tokyo → Kyoto</div>
+        <div class="flight-card-body">
+          <div class="volo-leg">
+            <div><div class="volo-city">Tokyo</div><span class="volo-time">09:00</span></div>
+            <div class="volo-arrow">→</div>
+            <div style="text-align:center"><div class="volo-num">Nozomi 17 · 2h15</div></div>
+            <div class="volo-arrow">→</div>
+            <div style="text-align:right"><div class="volo-city">Kyoto</div><span class="volo-time">11:15</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flight-card">
+        <div class="flight-card-head">✈️ 10 Aprile – Kyoto → Osaka (treno)</div>
+        <div class="flight-card-body">
+          <div class="volo-leg">
+            <div><div class="volo-city">Kyoto</div><span class="volo-time">10:00</span></div>
+            <div class="volo-arrow">→</div>
+            <div style="text-align:center"><div class="volo-num">Shinkansen · 15min</div></div>
+            <div class="volo-arrow">→</div>
+            <div style="text-align:right"><div class="volo-city">Osaka</div><span class="volo-time">10:15</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flight-card">
+        <div class="flight-card-head">✈️ 12 Aprile – Osaka → Hiroshima</div>
+        <div class="flight-card-body">
+          <div class="volo-leg">
+            <div><div class="volo-city">Osaka</div><span class="volo-time">08:30</span></div>
+            <div class="volo-arrow">→</div>
+            <div style="text-align:center"><div class="volo-num">Nozomi · 1h40</div></div>
+            <div class="volo-arrow">→</div>
+            <div style="text-align:right"><div class="volo-city">Hiroshima</div><span class="volo-time">10:10</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flight-card">
+        <div class="flight-card-head">🏠 15 Aprile – Rientro in Italia</div>
+        <div class="flight-card-body">
+          <div class="volo-leg">
+            <div><div class="volo-city">KIX</div><span class="volo-time">14:00</span></div>
+            <div class="volo-arrow">→</div>
+            <div style="text-align:center"><div class="volo-num">AZ 789 · 13h</div></div>
+            <div class="volo-arrow">→</div>
+            <div style="text-align:right"><div class="volo-city">MXP</div><span class="volo-time">18:30</span></div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- end s-voli -->
+
+    <!-- ════ COSTI ════ -->
+    <div class="section" id="s-escursioni">
+      <div class="sec-header">
+        <div class="sec-title">🗺️ Budget viaggio</div>
+        <!-- ✏️ MODIFICA: note sul cambio e fonte dati -->
+        <div class="sec-sub">Cambio indicativo: 1 € ≈ 160 ¥ · Importi a persona</div>
+      </div>
+
+      <!-- CARD HOTEL – cassa comune -->
+      <!-- ✏️ MODIFICA: lista hotel con notti e prezzo/notte -->
+      <div class="budget-card">
+        <div class="budget-card-head">🏨 Hotel – cassa comune</div>
+        <div class="budget-row-m"><div><div class="b-name">Shinjuku Washington Hotel</div><div class="b-dest">🏙️ Tokyo · 5 notti × €90</div></div><div class="b-price">€450</div></div>
+        <div class="budget-row-m"><div><div class="b-name">Kyoto Granbell Hotel</div><div class="b-dest">⛩️ Kyoto · 4 notti × €95</div></div><div class="b-price">€380</div></div>
+        <div class="budget-row-m"><div><div class="b-name">Cross Hotel Osaka</div><div class="b-dest">🏮 Osaka · 2 notti × €85</div></div><div class="b-price">€170</div></div>
+        <div class="budget-row-m"><div><div class="b-name">Rihga Royal Hiroshima</div><div class="b-dest">☮️ Hiroshima · 2 notti × €80</div></div><div class="b-price">€160</div></div>
+        <div class="budget-total-row"><span class="bt-label">Subtotale hotel</span><span class="bt-amount">€1.160</span></div>
+      </div>
+
+      <!-- CARD TRANSFER – cassa comune -->
+      <!-- ✏️ MODIFICA: trasferimenti e costi -->
+      <div class="budget-card">
+        <div class="budget-card-head">🚌 Transfer e trasporti – cassa comune</div>
+        <div class="budget-row-m"><div><div class="b-name">JR Pass 14 giorni</div><div class="b-dest">Tutti i treni bullet · prenotato in Italia</div></div><div class="b-price">€350</div></div>
+        <div class="budget-row-m"><div><div class="b-name">Transfer aeroporto Haneda (a/r)</div><div class="b-dest">Limousine bus</div></div><div class="b-price">€40</div></div>
+        <div class="budget-total-row"><span class="bt-label">Subtotale trasporti</span><span class="bt-amount">€390</span></div>
+      </div>
+
+      <!-- CARD ESCURSIONI + CENE – cassa comune -->
+      <!-- ✏️ MODIFICA: escursioni e cene incluse -->
+      <div class="budget-card">
+        <div class="budget-card-head">🎌 Escursioni e cene – cassa comune</div>
+        <div class="budget-row-m"><div><div class="b-name">City Tour Tokyo 8h</div><div class="b-dest">🏙️ Tokyo · 3 apr</div></div><div class="b-price">€75</div></div>
+        <div class="budget-row-m"><div><div class="b-name">Cerimonia del tè a Kyoto</div><div class="b-dest">⛩️ Kyoto · 7 apr</div></div><div class="b-price">€24</div></div>
+        <div class="budget-row-m"><div><div class="b-name">Ingresso Itsukushima-jinja</div><div class="b-dest">☮️ Hiroshima · 13 apr</div></div><div class="b-price">€3</div></div>
+        <div class="budget-row-m"><div><div class="b-name">Cena di gruppo a Osaka</div><div class="b-dest">🏮 Osaka · 11 apr</div></div><div class="b-price">€45</div></div>
+        <div class="budget-total-row"><span class="bt-label">Subtotale escursioni</span><span class="bt-amount">€147</span></div>
+      </div>
+
+      <!-- RIEPILOGO – cassa comune totale -->
+      <!-- ✏️ MODIFICA: somma finale cassa comune -->
+      <div class="budget-card">
+        <div class="budget-card-head">📊 Riepilogo cassa comune</div>
+        <div class="budget-row-m"><div><div class="b-name">Hotel</div></div><div class="b-price">€1.160</div></div>
+        <div class="budget-row-m"><div><div class="b-name">Trasporti</div></div><div class="b-price">€390</div></div>
+        <div class="budget-row-m"><div><div class="b-name">Escursioni e cene</div></div><div class="b-price">€147</div></div>
+        <div class="budget-total-row">
+          <span class="bt-label" style="font-size:0.85rem;font-weight:900">CASSA COMUNE / PAX</span>
+          <span class="bt-amount" style="font-size:1.25rem">€1.697</span>
+        </div>
+      </div>
+
+      <!-- OPZIONALI – fuori cassa -->
+      <!-- ✏️ MODIFICA: aggiungi le escursioni opzionali a pagamento individuale -->
+      <div class="budget-card">
+        <div class="budget-card-head">⭕ Opzionali – pagamento individuale</div>
+        <div class="budget-row-m"><div><div class="b-name">Gita in barca Arashiyama</div><div class="b-dest">⛩️ Kyoto</div></div><div class="b-price opt">€26</div></div>
+        <div class="budget-row-m"><div><div class="b-name">Acquario Kaiyukan Osaka</div><div class="b-dest">🏮 Osaka</div></div><div class="b-price opt">€18</div></div>
+        <div class="budget-row-m"><div><div class="b-name">Ingresso Senso-ji tesoro</div><div class="b-dest">🏙️ Tokyo</div></div><div class="b-price opt">€3</div></div>
+        <!-- Totale con tutto incluso -->
+        <div class="budget-total-row" style="background:rgba(0,53,128,0.08)">
+          <span class="bt-label">TOTALE PREVISTO / PAX (con opzionali)</span>
+          <span class="bt-amount" style="font-size:1.35rem">€1.744</span>
+        </div>
+      </div>
+
+    </div><!-- end s-escursioni -->
+
+    <!-- ════ INFO ════ -->
+    <div class="section" id="s-info">
+      <div class="sec-header"><div class="sec-title">ℹ️ Info pratiche</div></div>
+      <div class="info-grid">
+
+        <!-- ✏️ MODIFICA: sostituisci con le info specifiche della tua destinazione -->
+
+        <div class="info-card-m">
+          <div class="info-card-head">📄 Documenti</div>
+          <!-- ✏️ MODIFICA: requisiti documenti per la destinazione -->
+          <div class="info-item"><span class="lbl">Passaporto</span><span class="val">Validità ≥ 6 mesi dalla data di ingresso</span></div>
+          <div class="info-item"><span class="lbl">Visto</span><span class="val">Non richiesto per italiani (≤ 90 giorni)</span></div>
+          <div class="info-item"><span class="lbl">Assicurazione</span><span class="val">Obbligatoria · stampare polizza + emergency card</span></div>
+        </div>
+
+        <div class="info-card-m">
+          <div class="info-card-head">🔌 Corrente elettrica</div>
+          <!-- ✏️ MODIFICA: tipo presa e voltaggio della destinazione -->
+          <div class="info-item"><span class="lbl">Presa</span><span class="val">Tipo A – adattatore universale consigliato</span></div>
+          <div class="info-item"><span class="lbl">Voltaggio</span><span class="val">100V / 50-60Hz (diverso dall'Italia: 220V)</span></div>
+          <div class="info-item"><span class="lbl">⚠️</span><span class="val">Phon/piastra: verificare compatibilità o usare quelli degli hotel</span></div>
+        </div>
+
+        <div class="info-card-m">
+          <div class="info-card-head">💴 Soldi</div>
+          <!-- ✏️ MODIFICA: valuta, cambio, note sicurezza -->
+          <div class="info-item"><span class="lbl">Valuta</span><span class="val">Yen giapponese (¥ / JPY)</span></div>
+          <div class="info-item"><span class="lbl">Cambio</span><span class="val">1 € ≈ 160 ¥ (indicativo)</span></div>
+          <div class="info-item"><span class="lbl">Contanti</span><span class="val">Molti posti non accettano carte. Portare cash in yen.</span></div>
+          <div class="info-item"><span class="lbl">ATM</span><span class="val">7-Eleven e uffici postali accettano carte straniere</span></div>
+        </div>
+
+        <div class="info-card-m">
+          <div class="info-card-head">📱 Telefono e connessione</div>
+          <!-- ✏️ MODIFICA: consigli connessione per la destinazione -->
+          <div class="info-item"><span class="lbl">Consiglio</span><span class="val">eSIM o Pocket Wi-Fi in affitto (aeroporto)</span></div>
+          <div class="info-item"><span class="lbl">App utili</span><span class="val">Google Maps, Hyperdia (treni), Google Translate</span></div>
+          <div class="info-item"><span class="lbl">Wi-Fi hotel</span><span class="val">Generalmente buono, ma non confidarci per le escursioni</span></div>
+        </div>
+
+        <div class="info-card-m">
+          <div class="info-card-head">🎎 Etichetta locale</div>
+          <!-- ✏️ MODIFICA: consigli culturali per la destinazione -->
+          <div class="info-item"><span class="lbl">Templi</span><span class="val">Togliere le scarpe · Abbigliamento coprente</span></div>
+          <div class="info-item"><span class="lbl">Mance</span><span class="val">NON si danno – considerato scortese in Giappone</span></div>
+          <div class="info-item"><span class="lbl">Bacchette</span><span class="val">Non conficcarle nel riso · Non passare cibo da bacchetta a bacchetta</span></div>
+          <div class="info-item"><span class="lbl">Voce</span><span class="val">Evitare telefonate sui mezzi pubblici</span></div>
+        </div>
+
+        <div class="info-card-m">
+          <div class="info-card-head">⚠️ Errori da evitare</div>
+          <!-- ✏️ MODIFICA: errori tipici per la destinazione -->
+          <div class="info-item"><span class="lbl">🧳</span><span class="val">Valigia troppo grande per i treni bullet</span></div>
+          <div class="info-item"><span class="lbl">💴</span><span class="val">Non portare abbastanza contanti in yen</span></div>
+          <div class="info-item"><span class="lbl">🎫</span><span class="val">Non prenotare il JR Pass prima di partire (si compra solo all'estero)</span></div>
+          <div class="info-item"><span class="lbl">🌸</span><span class="val">Sottovalutare le distanze a piedi nei parchi e santuari</span></div>
+        </div>
+
+      </div>
+      <div style="height:8px;"></div>
+    </div><!-- end s-info -->
+
+    <!-- ════ BAGAGLI ════ -->
+    <div class="section" id="s-bagagli">
+      <div class="sec-header">
+        <div class="sec-title">🎒 Checklist bagagli</div>
+        <!-- ✏️ MODIFICA: nota introduttiva sulla destinazione -->
+        <div class="sec-sub">Viaggio itinerante → bagaglio compatto. Consigliato zaino o trolley cabina.</div>
+      </div>
+
+      <!-- ✏️ MODIFICA: adatta ogni voce alla tua destinazione
+           Puoi aggiungere/togliere gruppi o singole voci
+           I checkbox vengono spuntati dall'utente sul telefono
+           (lo stato si azzera con il refresh della pagina)
+      -->
+
+      <div class="check-group-m">
+        <div class="check-group-head">🧳 Bagaglio a mano – SEMPRE con te</div>
+        <div class="check-item-m"><input type="checkbox" id="m1"><label for="m1">Cambio vestiti completo</label></div>
+        <div class="check-item-m"><input type="checkbox" id="m2"><label for="m2">Tutti i farmaci</label></div>
+        <div class="check-item-m"><input type="checkbox" id="m3"><label for="m3">Caricabatterie + adattatore corrente</label></div>
+        <div class="check-item-m"><input type="checkbox" id="m4"><label for="m4">Powerbank ⚡ (solo bagaglio a mano)</label></div>
+        <div class="check-item-m"><input type="checkbox" id="m5"><label for="m5">Documenti originali e copie</label></div>
+        <div class="check-item-m"><input type="checkbox" id="m6"><label for="m6">JR Pass + conferma prenotazione volo</label></div>
+      </div>
+
+      <div class="check-group-m">
+        <div class="check-group-head">👕 Abbigliamento</div>
+        <!-- ✏️ MODIFICA: personalizza per il clima della destinazione -->
+        <div class="check-item-m"><input type="checkbox" id="a1"><label for="a1">Magliette leggere (colori neutri)</label></div>
+        <div class="check-item-m"><input type="checkbox" id="a2"><label for="a2">Pantaloni comodi per camminare</label></div>
+        <div class="check-item-m"><input type="checkbox" id="a3"><label for="a3">Abbigliamento coprente per templi e santuari</label></div>
+        <div class="check-item-m"><input type="checkbox" id="a4"><label for="a4">Felpa (serate e aria condizionata)</label></div>
+        <div class="check-item-m"><input type="checkbox" id="a5"><label for="a5">K-Way leggero (stagione delle piogge)</label></div>
+        <div class="check-item-m"><input type="checkbox" id="a6"><label for="a6">Biancheria intima</label></div>
+      </div>
+
+      <div class="check-group-m">
+        <div class="check-group-head">👟 Scarpe</div>
+        <!-- ✏️ MODIFICA: scarpe appropriate per la destinazione -->
+        <div class="check-item-m"><input type="checkbox" id="s1"><label for="s1">Scarpe da camminata comode (km in abbondanza)</label></div>
+        <div class="check-item-m"><input type="checkbox" id="s2"><label for="s2">Calze di ricambio abbondanti (scarpe si tolgono ai templi)</label></div>
+        <div class="check-item-m"><input type="checkbox" id="s3"><label for="s3">Sandali / ciabatte per hotel (molti usano yukata)</label></div>
+      </div>
+
+      <div class="check-group-m">
+        <div class="check-group-head">⚙️ Accessori</div>
+        <div class="check-item-m"><input type="checkbox" id="t1"><label for="t1">Cappello per il sole</label></div>
+        <div class="check-item-m"><input type="checkbox" id="t2"><label for="t2">Occhiali da sole</label></div>
+        <div class="check-item-m"><input type="checkbox" id="t3"><label for="t3">Crema solare SPF 50</label></div>
+        <div class="check-item-m"><input type="checkbox" id="t4"><label for="t4">Ombrello tascabile (piogge improvvise)</label></div>
+        <div class="check-item-m"><input type="checkbox" id="t5"><label for="t5">Portafoglio extra per contanti in yen</label></div>
+        <div class="check-item-m"><input type="checkbox" id="t6"><label for="t6">Zainetto piccolo per le escursioni giornaliere</label></div>
+        <div class="check-item-m"><input type="checkbox" id="t7"><label for="t7">Borsello / marsupio antiscippo</label></div>
+        <div class="check-item-m"><input type="checkbox" id="t8"><label for="t8">Sacchetti Ziploc per organizzare il bagaglio</label></div>
+      </div>
+
+      <div class="check-group-m">
+        <div class="check-group-head">💊 Farmaci</div>
+        <!-- ✏️ MODIFICA: adatta ai rischi sanitari della destinazione -->
+        <div class="check-item-m"><input type="checkbox" id="f1"><label for="f1">Antidolorifico / antinfiammatorio</label></div>
+        <div class="check-item-m"><input type="checkbox" id="f2"><label for="f2">Antidiarroico</label></div>
+        <div class="check-item-m"><input type="checkbox" id="f3"><label for="f3">Antistaminico (polline primavera giapponese!)</label></div>
+        <div class="check-item-m"><input type="checkbox" id="f4"><label for="f4">Cerotti e disinfettante</label></div>
+        <div class="check-item-m"><input type="checkbox" id="f5"><label for="f5">Farmaci personali abituali</label></div>
+        <div class="check-item-m"><input type="checkbox" id="f6"><label for="f6">Pillole per il mal d'aereo (se necessario)</label></div>
+      </div>
+
+      <div style="height:8px;"></div>
+    </div><!-- end s-bagagli -->
+
+  </div><!-- end scroll-area -->
+
+  <!-- BOTTOM NAV – non modificare la struttura, solo le etichette se vuoi -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" id="nav-itinerario" onclick="showSection('itinerario')">
+      <span class="nav-icon">📅</span><span class="nav-label">Itinerario</span>
+    </button>
+    <button class="nav-item" id="nav-voli" onclick="showSection('voli')">
+      <span class="nav-icon">✈️</span><span class="nav-label">Voli</span>
+    </button>
+    <button class="nav-item" id="nav-escursioni" onclick="showSection('escursioni')">
+      <span class="nav-icon">🗺️</span><span class="nav-label">Costi</span>
+    </button>
+    <button class="nav-item" id="nav-info" onclick="showSection('info')">
+      <span class="nav-icon">ℹ️</span><span class="nav-label">Info</span>
+    </button>
+    <button class="nav-item" id="nav-bagagli" onclick="showSection('bagagli')">
+      <span class="nav-icon">🎒</span><span class="nav-label">Bagagli</span>
+    </button>
+  </nav>
+</div>
+
+<!-- SCRIPT – non modificare -->
+<script>
+  function showSection(id) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+    document.getElementById('s-' + id).classList.add('active');
+    document.getElementById('nav-' + id).classList.add('active');
+    document.getElementById('scrollArea').scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function toggleDay(header) {
+    const body = header.nextElementSibling;
+    const chevron = header.querySelector('.day-chevron');
+    body.classList.toggle('open');
+    chevron.classList.toggle('open');
+  }
+
+  /*
+    filterDest: filtra le giornate per destinazione.
+    'all'      → mostra tutto
+    'transito' → mostra solo le card con data-volo="true"
+    'tappa1'   → mostra solo le card con data-dest="tappa1"
+    ecc.
+
+    ✏️ MODIFICA: se rinomini i data-dest nelle day-card,
+    aggiorna anche i bottoni .dest-chip sopra (stessi valori).
+    Non serve modificare questa funzione.
+  */
+  function filterDest(dest, btn) {
+    document.querySelectorAll('.dest-chip').forEach(c => c.classList.remove('active-chip'));
+    btn.classList.add('active-chip');
+    document.querySelectorAll('.day-card').forEach(card => {
+      let show;
+      if (dest === 'all') {
+        show = true;
+      } else if (dest === 'transito') {
+        show = card.dataset.volo === 'true';
+      } else {
+        show = card.dataset.dest === dest;
+      }
+      card.classList.toggle('hidden', !show);
+      if (!show) {
+        card.querySelector('.day-body').classList.remove('open');
+        card.querySelector('.day-chevron').classList.remove('open');
+      }
+    });
+  }
+</script>
+</body>
+</html>

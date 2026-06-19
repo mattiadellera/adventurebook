@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0d1117">
+<title>🇧🇷 Brasile 2026</title>
+<style>
+  :root {
+    --rio: #1e8a4a;
+    --iguazu: #1a7fa8;
+    --salvador: #c47020;
+    --lencos: #a85520;
+    --bg: #f0f2f7;
+    --card: #ffffff;
+    --card2: #f7f8fc;
+    --border: #dde1ea;
+    --text: #1a1c2e;
+    --muted: #6b7280;
+    --accent: #003580;
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --nav-h: 64px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overscroll-behavior: none;
+  }
+
+  /* ── HERO compatto ── */
+  .hero {
+    background: #0d4f22;
+    padding: 14px 16px 12px;
+    text-align: center;
+    position: relative;
+    color: #fff;
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    bottom: -1px; left: 0; right: 0;
+    height: 12px;
+    background: var(--bg);
+    border-radius: 12px 12px 0 0;
+  }
+  .hero h1 {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: #fff;
+    text-shadow: 0 1px 6px rgba(0,0,0,0.4);
+    line-height: 1.2;
+    margin: 0;
+  }
+  .hero p {
+    font-size: 0.8rem;
+    color: rgba(255,255,255,0.9);
+    margin: 2px 0 0;
+    line-height: 1.2;
+  }
+  .hero-dates {
+    display: inline-block;
+    background: rgba(0,0,0,0.25);
+    border-radius: 20px;
+    padding: 3px 12px;
+    font-size: 0.7rem;
+    margin-top: 6px;
+    color: rgba(255,255,255,0.92);
+  }
+  .hero-coord {
+    font-size: 0.68rem;
+    color: rgba(255,255,255,0.7);
+    margin-top: 5px;
+    margin-bottom: 10px;
+    font-style: italic;
+  }
+
+  /* ── LAYOUT ── */
+  .page-wrap { height: 100vh; display: flex; flex-direction: column; }
+  .scroll-area {
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: calc(var(--nav-h) + var(--safe-bottom) + 16px);
+  }
+
+  /* ── BOTTOM NAV – colori bandiera brasiliana ── */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: #0d4f22;
+    border-top: 3px solid #f5c800;
+    box-shadow: 0 -4px 20px rgba(0,0,0,0.25);
+    display: flex;
+    padding-bottom: var(--safe-bottom);
+    z-index: 200;
+    gap: 4px;
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+  .nav-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 2px 6px;
+    border: none;
+    background: none;
+    color: rgba(255,255,255,0.55);
+    cursor: pointer;
+    min-height: var(--nav-h);
+    transition: all 0.18s;
+    border-radius: 12px;
+    margin: 6px 0 4px;
+    position: relative;
+  }
+  .nav-item.active {
+    color: #0d4f22;
+    background: #f5c800;
+    box-shadow: 0 2px 12px rgba(245,200,0,0.5);
+  }
+  .nav-icon { font-size: 1.25rem; line-height: 1; }
+  .nav-label { font-size: 0.58rem; font-weight: 800; margin-top: 3px; letter-spacing: 0.3px; text-transform: uppercase; }
+
+  /* ── SECTIONS ── */
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* ── SUMMARY GRID ── */
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+    padding: 12px 12px 4px;
+  }
+  .sum-pill {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 4px;
+    text-align: center;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  }
+  .sum-num { font-size: 1.1rem; font-weight: 900; color: var(--accent); line-height: 1; }
+  .sum-lbl { font-size: 0.58rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.2px; margin-top: 2px; }
+
+  /* ── DEST CHIPS a griglia 3×2 ── */
+  .dest-wrap {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    padding: 10px 12px 6px;
+  }
+  .dest-chip {
+    padding: 7px 4px;
+    border-radius: 18px;
+    font-size: 0.73rem;
+    font-weight: 700;
+    border: 1.5px solid var(--border);
+    background: var(--card);
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.15s;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .dest-chip.active-chip { color: #fff; border-color: transparent; }
+  .dest-chip.active-chip { background: #003580 !important; color: #fff !important; border-color: transparent !important; }
+
+  /* ── DAY CARDS ── */
+  .day-list { padding: 4px 12px; display: flex; flex-direction: column; gap: 8px; }
+  .day-card {
+    background: var(--card);
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  }
+  .day-card[data-dest="rio"]      { border-left: 3px solid var(--rio); }
+  .day-card[data-dest="iguazu"]   { border-left: 3px solid var(--iguazu); }
+  .day-card[data-dest="salvador"] { border-left: 3px solid var(--salvador); }
+  .day-card[data-dest="lencos"]   { border-left: 3px solid var(--lencos); }
+  .day-card[data-dest="transito"] { border-left: 3px solid #9ca3af; }
+  .day-card.hidden { display: none; }
+
+  .day-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .day-dot {
+    width: 34px; height: 34px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem;
+    flex-shrink: 0;
+  }
+  .day-card[data-dest="rio"]      .day-dot { background: rgba(30,138,74,0.12); }
+  .day-card[data-dest="iguazu"]   .day-dot { background: rgba(26,127,168,0.12); }
+  .day-card[data-dest="salvador"] .day-dot { background: rgba(196,112,32,0.12); }
+  .day-card[data-dest="lencos"]   .day-dot { background: rgba(168,85,32,0.12); }
+  .day-card[data-dest="transito"] .day-dot { background: rgba(156,163,175,0.2); }
+
+  .day-meta { flex: 1; min-width: 0; }
+  .day-date  { font-size: 0.72rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; }
+  .day-title { font-size: 0.96rem; font-weight: 700; margin-top: 2px; line-height: 1.3; }
+  .day-pills { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 4px; }
+  .pill { font-size: 0.62rem; font-weight: 700; padding: 2px 7px; border-radius: 8px; text-transform: uppercase; }
+  .pill-volo { background: rgba(26,127,168,0.1); color: #1a7fa8; }
+  .pill-tour { background: rgba(0,53,128,0.1); color: var(--accent); }
+  .pill-warn { background: rgba(220,38,38,0.1); color: #dc2626; }
+
+  .day-chevron { color: var(--muted); font-size: 0.8rem; transition: transform 0.2s; flex-shrink: 0; }
+  .day-chevron.open { transform: rotate(180deg); }
+
+  .day-body { display: none; padding: 0 14px 14px; border-top: 1px solid var(--border); }
+  .day-body.open { display: block; }
+
+  /* ── FLIGHT BOX ── */
+  .flight-box {
+    background: rgba(26,127,168,0.05);
+    border: 1px solid rgba(26,127,168,0.18);
+    border-radius: 10px;
+    padding: 11px 12px;
+    margin: 10px 0;
+  }
+  .f-leg { display: flex; align-items: center; margin-bottom: 4px; }
+  .f-leg:last-child { margin-bottom: 0; }
+  .f-city { flex: 1; }
+  .f-city-name { font-size: 0.75rem; font-weight: 700; color: #1a7fa8; }
+  .f-city-time { font-size: 0.95rem; font-weight: 800; }
+  .f-mid { text-align: center; flex: 1.2; }
+  .f-mid-code { font-size: 0.62rem; color: var(--muted); display: block; }
+  .f-mid-line { color: var(--muted); font-size: 0.7rem; }
+  .f-city.right { text-align: right; }
+  .f-scalo {
+    margin: 5px 0;
+    padding: 4px 10px;
+    background: rgba(0,0,0,0.05);
+    border-radius: 6px;
+    font-size: 0.72rem;
+    color: var(--muted);
+    text-align: center;
+  }
+  .f-scalo.warn { background: rgba(220,38,38,0.08); color: #dc2626; font-weight: 700; }
+
+  /* ── HOTEL ── */
+  .hotel-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    background: rgba(30,138,74,0.07);
+    border: 1px solid rgba(30,138,74,0.2);
+    border-radius: 9px;
+    padding: 9px 12px;
+    margin: 8px 0;
+    font-size: 0.82rem;
+    line-height: 1.5;
+  }
+  .hotel-nights { color: var(--muted); font-size: 0.72rem; }
+
+  /* ── ALERT ── */
+  .alert-box { border-radius: 9px; padding: 10px 12px; margin: 8px 0; font-size: 0.8rem; line-height: 1.55; }
+  .alert-box.orange { background: rgba(0,53,128,0.05); border: 1px solid rgba(0,53,128,0.2); }
+  .alert-box.blue   { background: rgba(26,127,168,0.07); border: 1px solid rgba(26,127,168,0.2); }
+  .alert-box.red    { background: rgba(220,38,38,0.07);  border: 1px solid rgba(220,38,38,0.2); }
+  .alert-title { font-weight: 800; font-size: 0.78rem; margin-bottom: 3px; }
+  .alert-box.orange .alert-title { color: #003580; }
+  .alert-box.blue   .alert-title { color: #1a7fa8; }
+  .alert-box.red    .alert-title { color: #dc2626; }
+
+  /* ── ACTIVITIES ── */
+  .act-list { margin: 8px 0; }
+  .act-item { display: flex; gap: 8px; padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 0.86rem; line-height: 1.5; }
+  .act-item:last-child { border-bottom: none; }
+  .act-icon { flex-shrink: 0; font-size: 0.95rem; margin-top: 1px; }
+  .act-text { color: #374151; }
+  .act-text strong { color: var(--text); }
+
+  /* ── COST ROWS ── */
+  .cost-list { margin: 8px 0; }
+  .cost-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border); gap: 8px; }
+  .cost-row:last-child { border-bottom: none; }
+  .cost-name { font-size: 0.84rem; flex: 1; line-height: 1.4; }
+  .cost-sub  { font-size: 0.7rem; color: var(--muted); margin-top: 1px; }
+  .cost-price { background: var(--card2); border-radius: 7px; padding: 4px 9px; text-align: right; flex-shrink: 0; }
+  .cost-brl { font-size: 0.65rem; color: var(--muted); }
+  .cost-eur { font-size: 0.85rem; font-weight: 800; color: var(--accent); }
+  .cost-price.opt .cost-eur { color: var(--muted); }
+
+  .body-text { font-size: 0.86rem; color: #4b5563; line-height: 1.6; margin: 7px 0; }
+  .body-text strong { color: var(--text); }
+  .sub-heading { font-size: 0.76rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: var(--accent); margin: 12px 0 5px; }
+
+  /* ── SECTION HEADER ── */
+  .sec-header { padding: 16px 12px 4px; }
+  .sec-title  { font-size: 1.05rem; font-weight: 800; }
+  .sec-sub    { font-size: 0.8rem; color: var(--muted); margin-top: 4px; line-height: 1.5; }
+
+  /* ── VOLI ── */
+  .flight-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; margin: 8px 12px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+  .flight-card-head { padding: 10px 14px; background: rgba(26,127,168,0.07); border-bottom: 1px solid var(--border); font-size: 0.76rem; font-weight: 700; color: #1a7fa8; }
+  .flight-card-body { padding: 11px 14px; }
+  .volo-leg { display: flex; align-items: center; gap: 6px; margin-bottom: 5px; }
+  .volo-leg:last-child { margin-bottom: 0; }
+  .volo-city { font-weight: 800; font-size: 0.95rem; }
+  .volo-time { font-size: 0.75rem; color: var(--muted); display: block; }
+  .volo-arrow { flex: 1; text-align: center; color: #1a7fa8; }
+  .volo-num { font-size: 0.68rem; background: rgba(26,127,168,0.1); color: #1a7fa8; padding: 2px 6px; border-radius: 5px; font-weight: 700; white-space: nowrap; }
+  .volo-scalo { margin: 5px 0; text-align: center; font-size: 0.72rem; color: var(--muted); }
+  .volo-scalo.warn { color: #dc2626; font-weight: 700; }
+
+  /* ── BUDGET ── */
+  .budget-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; margin: 8px 12px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+  .budget-card-head { padding: 10px 14px; background: rgba(0,53,128,0.05); border-bottom: 1px solid var(--border); font-size: 0.76rem; font-weight: 700; color: var(--accent); }
+  .budget-row-m { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; border-bottom: 1px solid var(--border); gap: 8px; }
+  .budget-row-m:last-child { border-bottom: none; }
+  .b-name { font-size: 0.82rem; flex: 1; line-height: 1.4; }
+  .b-dest { font-size: 0.68rem; color: var(--muted); margin-top: 1px; }
+  .b-price { font-size: 0.86rem; font-weight: 800; color: var(--accent); white-space: nowrap; }
+  .b-price.opt { color: var(--muted); }
+  .budget-total-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; background: rgba(0,53,128,0.06); border-top: 1px solid rgba(0,53,128,0.15); }
+  .bt-label  { font-size: 0.8rem; font-weight: 700; }
+  .bt-amount { font-size: 1.2rem; font-weight: 900; color: var(--accent); }
+
+  /* ── CHECKLIST ── */
+  .check-group-m { background: var(--card); border: 1px solid var(--border); border-radius: 14px; margin: 8px 12px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+  .check-group-head { padding: 10px 14px; font-size: 0.76rem; font-weight: 700; color: var(--accent); border-bottom: 1px solid var(--border); background: rgba(0,53,128,0.04); }
+  .check-item-m { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-bottom: 1px solid var(--border); cursor: pointer; -webkit-user-select: none; user-select: none; }
+  .check-item-m:last-child { border-bottom: none; }
+  .check-item-m input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--accent); cursor: pointer; flex-shrink: 0; }
+  .check-item-m label { font-size: 0.9rem; cursor: pointer; line-height: 1.4; flex: 1; }
+  .check-item-m input:checked + label { text-decoration: line-through; color: var(--muted); }
+
+  /* ── INFO CARDS ── */
+  .info-grid { padding: 0 12px; display: flex; flex-direction: column; gap: 8px; }
+  .info-card-m { background: var(--card); border: 1px solid var(--border); border-radius: 13px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+  .info-card-head { padding: 10px 14px; font-size: 0.76rem; font-weight: 700; color: var(--accent); background: rgba(0,53,128,0.04); border-bottom: 1px solid var(--border); }
+  .info-item { display: flex; justify-content: space-between; align-items: flex-start; padding: 9px 14px; border-bottom: 1px solid var(--border); font-size: 0.86rem; gap: 8px; }
+  .info-item:last-child { border-bottom: none; }
+  .info-item .lbl { color: var(--muted); flex-shrink: 0; }
+  .info-item .val { font-weight: 600; text-align: right; }
+</style>
+</head>
+<body>
+<div class="page-wrap">
+  <div class="scroll-area" id="scrollArea">
+
+    <!-- HERO compatto -->
+    <div class="hero">
+      <h1>🇧🇷 Brasile 2026</h1>
+      <p>Sud Est + Lençóis Maranhenses</p>
+      <div class="hero-dates">✈️ 14 → 29 Agosto · 16 giorni</div>
+      <div class="hero-coord">Coordinatrice: Elisabetta Poli</div>
+    </div>
+
+    <!-- ════ ITINERARIO ════ -->
+    <div class="section active" id="s-itinerario">
+
+      <div class="summary-grid">
+        <div class="sum-pill"><div class="sum-num">16</div><div class="sum-lbl">Giorni</div></div>
+        <div class="sum-pill"><div class="sum-num">4</div><div class="sum-lbl">Tappe</div></div>
+        <div class="sum-pill"><div class="sum-num">10</div><div class="sum-lbl">Voli</div></div>
+        <div class="sum-pill"><div class="sum-num">10</div><div class="sum-lbl">Persone</div></div>
+        <div class="sum-pill"><div class="sum-num">6</div><div class="sum-lbl">Hotel</div></div>
+      </div>
+
+      <div class="dest-wrap">
+        <button class="dest-chip active-chip" data-dest="all"      onclick="filterDest('all',this)">Tutti</button>
+        <button class="dest-chip"             data-dest="rio"      onclick="filterDest('rio',this)">🌆 Rio</button>
+        <button class="dest-chip"             data-dest="iguazu"   onclick="filterDest('iguazu',this)">🌊 Iguazù</button>
+        <button class="dest-chip"             data-dest="salvador" onclick="filterDest('salvador',this)">🏠 Salvador</button>
+        <button class="dest-chip"             data-dest="lencos"   onclick="filterDest('lencos',this)">🏜️ Lençóis</button>
+        <button class="dest-chip"             data-dest="transito" onclick="filterDest('transito',this)">✈️ Transiti</button>
+      </div>
+
+      <div class="day-list">
+
+        <!-- 14 agosto -->
+        <div class="day-card" data-dest="transito" data-volo="true">
+          <div class="day-header" onclick="toggleDay(this)">
+            <div class="day-dot">✈️</div>
+            <div class="day-meta">
+              <div class="day-date">14 Agosto – Giovedì</div>
+              <div class="day-title">Partenza da Milano</div>
+              <div class="day-pills"><span class="pill pill-volo">Volo</span><span class="pill pill-warn">Notte in volo</span></div>
+            </div>
+            <div class="day-chevron">▼</div>
+          </div>
+          <div class="day-body">
+            <div class="flight-box">
+              <div class="f-leg">
+                <div class="f-city"><div class="f-city-name">MXP</div><div class="f-city-time">13:00</div></div>
+                <div class="f-mid"><span class="f-mid-code">LA 8073 · 12h</span><div class="f-mid-line">──✈──</div></div>
+                <div class="f-city right"><div class="f-city-name">GRU</div><div class="f-city-time">20:00</div></div>
+              </div>
+              <div class="f-scalo">Scalo San Paolo · 3h05</div>
+              <div class="f-leg">
+                <div class="f-city"><div class="f-city-name">GRU</div><div class="f-city-time">23:05</div></div>
+                <div class="f-mid"><span class="f-mid-code">LA 3352 · 1h</span><div class="f-mid-line">──✈──</div></div>
+                <div class="f-city right"><div class="f-city-name">GIG</div><div class="f-city-time">00:05+1</div></div>
+              </div>
+            </div>
+            <div class="alert-box orange">
+              <div class="alert-title">🧠 Brief</div>
+              Arrivare presto in aeroporto · Dormire sul volo · A Rio arrivo tardo, transfer prenotato
+            </div>
+            <div class="cost-list">
+              <div class="cost-row">
+                <div><div class="cost-name">Transfer aeroporto Rio (a/r)</div><div class="cost-sub">420 BRL a tratta · cassa comune</div></div>
+                <div class="cost-price"><div class="cost-brl">840 BRL tot.</div><div class="cost-eur">€14</div></div>
+              </div>
+            </div>
+            <div class="hotel-row">🛏️ <span><strong>Hotel:</strong> Augusto's Rio Copa Hotel <span class="hotel-nights">· 5 notti · €36/notte</span></span></div>
+          </div>
+        </div>
+
+        <!-- 15 agosto -->
+        <div class="day-card" data-dest="rio">
+          <div class="day-header" onclick="toggleDay(this)">
+            <div class="day-dot">🏖️</div>
+            <div class="day-meta">
+              <div class="day-date">15 Agosto – Sabato</div>
+              <div class="day-title">Rio – Primo contatto</div>
+              <div class="day-pills"><span class="pill pill-tour">Libero</span></div>
+            </div>
+            <div class="day-chevron">▼</div>
+          </div>
+          <div class="day-body">
+            <div class="body-text">Mattina tranquilla. Cambio valuta.</div>
+            <div class="act-list">
+              <div class="act-item"><span class="act-icon">🏖️</span><div class="act-text"><strong>Copacabana Beach</strong> – passeggiata fino al Forte.</div></div>
+              <div class="act-item"><span class="act-icon">🌊</span><div class="act-text"><strong>Ipanema Beach</strong> – resa immortale da "Garota de Ipanema".</div></div>
+              <div class="act-item"><span class="act-icon">🌅</span><div class="act-text"><strong>Arpoador</strong> – tramonto sull'oceano.</div></div>
+            </div>
+            <div class="hotel-row">🛏️ <span><strong>Hotel:</strong> Augusto's Rio Copa Hotel <span class="hotel-nights">· 5 notti · €36/notte</span></span></div>
+          </div>
+        </div>
+
+        <!-- 16 agosto -->
+        <div class="day-card" data-dest="rio">
+          <div class="day-header" onclick="toggleDay(this)">
+            <div class="day-dot">✝️</div>
+            <div class="day-meta">
+              <div class="day-date">16 Agosto – Domenica</div>
+              <div class="day-title">City Tour 8 ore in pulmino</div>
+              <div class="day-pills"><span class="pill pill-tour">Tour guidato</span></div>
+            </div>
+            <div class="day-chevron">▼</div>
+          </div>
+          <div class="day-body">
+            <div class="act-list">
+              <div class="act-item"><span class="act-icon">✝️</span><div class="act-text"><strong>Cristo Redentore</strong> – 7ª meraviglia del mondo moderno.</div></div>
+              <div class="act-item"><span class="act-icon">🏘️</span><div class="act-text"><strong>Santa Teresa</strong> – quartiere bohémien coloniale.</div></div>
+              <div class="act-item"><span class="act-icon">🎨</span><div class="act-text"><strong>Scalinata Selaron</strong></div></div>
+              <div class="act-item"><span class="act-icon">⚽</span><div class="act-text"><strong>Maracanà</strong> – vista esterna.</div></div>
+              <div class="act-item"><span class="act-icon">🎉</span><div class="act-text"><strong>Sambodromo</strong></div></div>
+              <div class="act-item"><span class="act-icon">🖌️</span><div class="act-text"><strong>Murales di Kobra</strong> – il più grande del mondo.</div></div>
+              <div class="act-item"><span class="act-icon">🌄</span><div class="act-text"><strong>Pan di Zucchero</strong> al tramonto (saltafila).</div></div>
+            </div>
+            <div class="cost-list">
+              <div class="cost-row">
+                <div><div class="cost-name">City Tour + Pan di Zucchero saltafila</div><div class="cost-sub">Cassa comune · over 60: -103 BRL</div></div>
+                <div class="cost-price"><div class="cost-brl">~658 BRL</div><div class="cost-eur">€112</div></div>
+              </div>
+            </div>
+            <div class="hotel-row">🛏️ <span><strong>Hotel:</strong> Augusto's Rio Copa Hotel <span class="hotel-nights">· 5 notti · €36/notte</span></span></div>
+          </div>
+        </div>
+
+        <!-- 17 agosto -->
+        <div class="day-card" data-dest="rio">
+          <div class="day-header" onclick="toggleDay(this)">
+            <div class="day-dot">🏛️</div>
+            <div class="day-meta">
+              <div class="day-date">17 Agosto</div>
+              <div class="day-title">Walking Tour 6 ore – Rio storica</div>
+              <div class="day-pills"><span class="pill pill-tour">Tour guidato</span></div>
+            </div>
+            <div class="day-chevron">▼</div>
+          </div>
+          <div class="day-body">
+            <div class="act-list">
+              <div class="act-item"><span class="act-icon">🎭</span><div class="act-text"><strong>Cinelândia</strong> – cuore culturale.</div></div>
+              <div class="act-item"><span class="act-icon">📚</span><div class="act-text"><strong>Real Gabinete Português de Leitura</strong> – tra le più belle biblioteche del mondo.</div></div>
+              <div class="act-item"><span class="act-icon">☕</span><div class="act-text"><strong>Confeitaria Colombo</strong> – caffè Belle Époque.</div></div>
+              <div class="act-item"><span class="act-icon">⛪</span><div class="act-text"><strong>Monastery of São Bento</strong> – gioiello barocco.</div></div>
+              <div class="act-item"><span class="act-icon">🏛️</span><div class="act-text"><strong>Piazza XV · Archi di Lapa · Cattedrale Metropolitana</strong></div></div>
+            </div>
+            <div class="cost-list">
+              <div class="cost-row">
+                <div><div class="cost-name">Walking Tour 6h (metro + guida italiano)</div><div class="cost-sub">Cassa comune</div></div>
+                <div class="cost-price"><div class="cost-brl">100 BRL</div><div class="cost-eur">€15</div></div>
+              </div>
+            </div>
+            <div class="hotel-row">🛏️ <span><strong>Hotel:</strong> Augusto's Rio Copa Hotel <span class="hotel-nights">· 5 notti · €36/notte</span></span></div>
+          </div>
+        </div>
+
+        <!-- 18 agosto -->
+        <div class="day-card" data-dest="rio">
+          <div class="day-header" onclick="toggleDay(this)">
+            <div class="day-dot">🛵</div>
+            <div class="day-meta">
+              <div class="day-date">18 Agosto</div>
+              <div class="day-title">Favela de Rocinha</div>
+              <div class="day-pills"><span class="pill pill-tour">Esperienza culturale</span></div>
+            </div>
+            <div class="day-chevron">▼</div>
+          </div>
+          <div class="day-body">
+            <div class="body-text">Tour guidato della Rocinha – esperienza culturale e sociale, non turistica. Con <em>Il sorriso dei miei bimbi</em>.</div>
+            <div class="act-list">
+              <div class="act-item"><span class="act-icon">🛵</span><div class="act-text"><strong>Moto-taxi</strong> – parte integrante e divertente. Durata: 2h30–4h.</div></div>
+            </div>
+            <div class="cost-list">
+              <div class="cost-row">
+                <div><div class="cost-name">Favela Rocinha (1705 ÷ 10 pax)</div><div class="cost-sub">Cassa comune</div></div>
+                <div class="cost-price"><div class="cost-brl">170,5 BRL</div><div class="cost-eur">€29</div></div>
+              </div>
+            </div>
+            <div class="body-text">Pomeriggio: <strong>Museo del Domani</strong> o tempo libero.</div>
+            <div class="hotel-row">🛏️ <span><strong>Hotel:</strong> Augusto's Rio Copa Hotel <span class="hotel-nights">· 5 notti · €36/notte</span></span></div>
+          </div>
+        </div>
+
+        <!-- 19 agosto -->
+        <div class="day-card" data-dest="iguazu" data-volo="true">
+          <div class="day-header" onclick="toggleDay(this)">
+            <div class="day-dot">🌊</div>
+            <div class="day-meta">
+              <div class="day-date">19 Agosto</div>
+              <div class="day-title">Rio → Iguazù + Cascate brasiliane</div>
+              <div class="day-pills"><span class="pill pill-volo">Volo</span><span class="pill pill-warn">Sveglia 03:30 ⚠️</span></div>
+            </div>
+            <div class="day-chevron">▼</div>
+          </div>
+          <div class="day-body">
+            <div class="flight-box">
+              <div class="f-leg">
+                <div class="f-city"><div class="f-city-name">SDU</div><div class="f-city-time">06:00</div></div>
+                <div class="f-mid"><span class="f-mid-code">LA 3793</span><div class="f-mid-line">──✈──</div></div>
+                <div class="f-city right"><div class="f-city-name">BSB</div><div class="f-city-time">07:50</div></div>
+              </div>
+              <div class="f-scalo warn">⚠️ Scalo Brasilia: 35 min – STRETTISSIMO</div>
+              <div class="f-leg">
+                <div class="f-city"><div class="f-city-name">BSB</div><div class="f-city-time">08:25</div></div>
+                <div class="f-mid"><span class="f-mid-code">LA 3460</span><div class="f-mid-line">──✈──</div></div>
+                <div class="f-city right"><div class="f-city-name">IGU</div><div class="f-city-time">10:40</div></div>
+              </div>
+            </div>
+            <div class="alert-box red">
+              <div class="alert-title">⚠️ IMPORTANTE</div>
+              Sveglia ~03:30 · Bagagli pronti la sera prima · A Brasilia si cammina compatti, zero pause
+            </div>
+            <div class="body-text"><strong>Dopo l'arrivo:</strong> Cascate lato brasiliano. Vista panoramica e scenografica. Fine ~16:00.</div>
+            <div class="cost-list">
+              <div class="cost-row">
+                <div><div class="cost-name">Cascate lato brasiliano (3030 ÷ 10)</div><div class="cost-sub">Cassa comune</div></div>
+                <div class="cost-price"><div class="cost-brl">303 BRL</div><div class="cost-eur">€52</div></div>
+              </div>
+              <div class="cost-row">
+                <div><div class="cost-name">Elicottero 10 min (facoltativo)</div><div class="cost-sub">Conf. entro 05/08</div></div>
+                <div class="cost-price opt"><div class="cost-brl">690 BRL</div><div class="cost-eur">€118</div></div>
+              </div>
+              <div class="cost-row">
+                <div><div class="cost-name">Parco degli Uccelli (facoltativo)</div><div class="cost-sub">Conf. entro 05/08</div></div>
+                <div class="cost-price opt"><div class="cost-brl">120 BRL</div><div class="cost-eur">€20</div></div>
+              </div>
+              <div class="cost-row">
+                <div><div class="cost-name">Transfer aeroporto Iguazù (a/r)</div><div class="cost-sub">55 BRL/pax/tratta · cassa comune</div></div>
+                <div class="cost-price"><div class="cost-brl">110 BRL</div><div class="cost-eur">€17</div></div>
+              </div>
+              <div class="cost-row">
+                <div><div class="cost-name">🥩 Cena Picanha – Pousada Caroline</div><div class="cost-sub">Cassa comune · 115 BRL TLF</div></div>
+                <div class="cost-price"><div class="cost-brl">115 BRL</div><div class="cost-eur">€17,50</div></div>
+              </div>
+            </div>
+            <div class="hotel-row">🛏️ <span><strong>Hotel:</strong> Pousada Caroline, Foz do Iguaçu <span class="hotel-nights">· 2 notti · €18/notte</span></span></div>
+          </div>
+        </div>
+
+        <!-- 20 agosto -->
+        <div class="day-card" data-dest="iguazu">
+          <div class="day-header" onclick="toggleDay(this)">
+            <div class="day-dot">😈</div>
+            <div class="day-meta">
+              <div class="day-date">20 Agosto</div>
+              <div class="day-title">Cascate lato argentino – Gola del Diavolo</div>
+              <div class="day-pills"><span class="pill pill-tour">Giornata intera</span></div>
+            </div>
+            <div class="day-chevron">▼</div>
+          </div>
+          <div class="day-body">
+            <div class="body-text">Partenza alle 07:30 con guida in italiano.</div>
+            <div class="act-list">
+              <div class="act-item"><span class="act-icon">😈</span><div class="act-text"><strong>Devil's Throat</strong> – la Gola del Diavolo, fragorosa e immensa.</div></div>
+              <div class="act-item"><span class="act-icon">🌉</span><div class="act-text"><strong>Passerelle</strong> sopra e sotto le cascate.</div></div>
+              <div class="act-item"><span class="act-icon">🚤</span><div class="act-text"><strong>La Gran Aventura</strong> – gommone tra le cascate (facoltativo).</div></div>
+            </div>
+            <div class="cost-list">
+              <div class="cost-row">
+                <div><div class="cost-name">Transfer cascate lato argentino</div><div class="cost-sub">150 BRL/pax · cassa comune</div></div>
+                <div class="cost-price"><div class="cost-brl">150 BRL</div><div class="cost-eur">€23</div></div>
+              </div>
+              <div class="cost-row">
+                <div><div class="cost-name">Cascate lato argentino (ingresso + guida)</div><div class="cost-sub">Cassa comune · 315 BRL/pax</div></div>
+                <div class="cost-price"><div class="cost-brl">315 BRL</div><div class="cost-eur">€53</div></div>
+              </div>
+              <div class="cost-row">
+                <div><div class="cost-name">🥩 Cena pesce – Pousada Caroline</div><div class="cost-sub">Cassa comune · 115 BRL TLF</div></div>
+                <div class="cost-price"><div class="cost-brl">115 BRL</div><div class="cost-eur">€17,50</div></div>
+              </div>
+              <div class="cost-row">
+                <div><div class="cost-name">Gommone Gran Aventura (pagamento individuale)</div><div class="cost-sub">Lo faranno tutti · fuori cassa · 420 BRL/pax</div></div>
+                <div class="cost-price opt"><div class="cost-brl">420 BRL</div><div class="cost-eur">€72</div></div>
+              </div>
+            </div>
+            <div class="hotel-row">🛏️ <span><strong>Hotel:</strong> Pousada Caroline, Foz do Iguaçu <span class="hotel-nights">· 2 notti · €18/notte</span></span></div>
+          </div>
+        </div>
+
+        <!-- 21 agosto -->
+        <div class="day-card" data-dest="iguazu" data-volo="true">
+          <div class="day-header" onclick="toggleDay(this)">
+            <div class="day-dot">🇵🇾</div>
+            <div class="day-meta">
+              <div class="day-date">21 Agosto</div>
+              <div class="day-title">Paraguay + Iguaçu → Salvador</div>
+              <div class="day-pills"><span class="pill pill-volo">Volo notturno</span><span class="pill pill-tour">Tour</span></div>
+            </div>
+            <div class="day-chevron">▼</div>
+          </div>
+          <div class="day-body">
+            <div class="body-text">07:30 – City Tour 3 ore a Ciudad del Este, Paraguay. Rientro ~11:00 per check-out.</div>
+            <div class="cost-list">
+              <div class="cost-row">
+                <div><div class="cost-name">Ciudad del Este (1550 ÷ 10)</div><div class="cost-sub">Cassa comune · min 6 persone</div></div>
+                <div class="cost-price"><div class="cost-brl">155 BRL</div><div class="cost-eur">€26</div></div>
+              </div>
+              <div class="cost-row">
+                <div><div class="cost-name">City Tour Foz do Iguaçu (facoltativo)</div><div class="cost-sub">Include ingressi</div></div>
+                <div class="cost-price opt"><div class="cost-brl">250 BRL</div><div class="cost-eur">€42</div></div>
+              </div>
+              <div class="cost-row">
+                <div><div class="cost-name">Transfer aeroporto Salvador (a/r)</div><div class="cost-sub">350 BRL a tratta · cassa comune</div></div>
+                <div class="cost-price"><div class="cost-brl">70 BRL</div><div class="cost-eur">€12</div></div>
+              </div>
+            </div>
+            <div class="flight-box">
+              <div class="f-leg">
+                <div class="f-city"><div class="f-city-name">IGU</div><div class="f-city-time">19:40</div></div>
+                <div class="f-mid"><span class="f-mid-code">LA 3205</span><div class="f-mid-line">──✈──</div></div>
+                <div class="f-city right"><div class="f-city-name">GRU</div><div class="f-city-time">21:25</div></div>
+              </div>
+              <div class="f-scalo">Scalo San Paolo · 2h05</div>
+              <div class="f-leg">
+                <div class="f-city"><div class="f-city-name">GRU</div><div class="f-city-time">23:30</div></div>
+                <div class="f-mid"><span class="f-mid-code">LA 4674</span><div class="f-mid-line">──✈──</div></div>
+                <div class="f-city right"><div class="f-city-name">SSA</div><div class="f-city-time">01:50+1</div></div>
+              </div>
+            </div>
+            <div class="hotel-row">🛏️ <span><strong>Hotel:</strong> Hotel Cruz do Pascoal, Salvador – Santo Antônio além do Carmo <span class="hotel-nights">· 3 notti · €27/notte</span></span></div>
+          </div>
+        </div>
+
+        <!-- 22 agosto -->
+        <div class="day-card" data-dest="salvador">
+          <div class="day-header" onclick="toggleDay(this)">
+            <div class="day-dot">🎨</div>
+            <div class="day-meta">
+              <div class="day-date">22 Agosto</div>
+              <div class="day-title">City Tour Salvador storica</div>
+              <div class="day-pills"><span class="pill pill-tour">Tour 6 ore</span></div>
+            </div>
+            <div class="day-chevron">▼</div>
+          </div>
+          <div class="day-body">
+            <div class="body-text">3 ore a piedi nel centro + 3 ore in pulmino fuori dal centro.</div>
+            <div class="act-list">
+              <div class="act-item"><span class="act-icon">🎨</span><div class="act-text"><strong>Pelourinho</strong> – quartiere coloniale UNESCO.</div></div>
+              <div class="act-item"><span class="act-icon">⛪</span><div class="act-text"><strong>São Francisco Church</strong> – barocco ricoperto d'oro.</div></div>
+              <div class="act-item"><span class="act-icon">🥋</span><div class="act-text">Piazze con capoeira e musica afro-brasiliana.</div></div>
+              <div class="act-item"><span class="act-icon">🛗</span><div class="act-text"><strong>Mercado Modelo · Elevador Lacerda · Farol da Barra</strong></div></div>
+              <div class="act-item"><span class="act-icon">🌃</span><div class="act-text">Serata a <strong>Rio Vermelho</strong>.</div></div>
+            </div>
+            <div class="cost-list">
+              <div class="cost-row">
+                <div><div class="cost-name">City Tour completo (1300 ÷ 10)</div><div class="cost-sub">Cassa comune</div></div>
+                <div class="cost-price"><div class="cost-brl">130 BRL</div><div class="cost-eur">€22</div></div>
+              </div>
+            </div>
+            <div class="hotel-row">🛏️ <span><strong>Hotel:</strong> Hotel Cruz do Pascoal, Salvador – Santo Antônio além do Carmo <span class="hotel-nights">· 3 notti · €27/notte</span></span></div>
+          </div>
+        </div>
+
+        <!-- 23 agosto -->
+        <div class="day-card" data-dest="salvador">
+          <div class="day-header" onclick="toggleDay(this)">
+            <div class="day-dot">🥁</div>
+            <div class="day-meta">
+              <div class="day-date">23 Agosto</div>
+              <div class="day-title">Quilombo Quingoma</div>
+              <div class="day-pills"><span class="pill pill-tour">Esperienza culturale</span></div>
+            </div>
+            <div class="day-chevron">▼</div>
+          </div>
+          <div class="day-body">
+            <div class="body-text">09:00 partenza da Salvador – 1 ora di pulmino. Il quilombo più antico del Brasile.</div>
+            <div class="act-list">
+              <div class="act-item"><span class="act-icon">🍳</span><div class="act-text"><strong>Workshop cucina quilombola</strong></div></div>
+              <div class="act-item"><span class="act-icon">🥁</span><div class="act-text"><strong>Aula di percussioni</strong></div></div>
+              <div class="act-item"><span class="act-icon">💃</span><div class="act-text"><strong>Samba de Roda</strong> – la danza da cui nacque il samba.</div></div>
+              <div class="act-item"><span class="act-icon">🍽️</span><div class="act-text"><strong>Pranzo quilombola incluso.</strong> Rientro ~16:00.</div></div>
+            </div>
+            <div class="cost-list">
+              <div class="cost-row">
+                <div><div class="cost-name">Quilombo Quingoma</div><div class="cost-sub">Transfer e pranzo inclusi · cassa comune</div></div>
+                <div class="cost-price"><div class="cost-brl">280 BRL</div><div class="cost-eur">€47</div></div>
+              </div>
+            </div>
+            <div class="hotel-row">🛏️ <span><strong>Hotel:</strong> Cruz do Pascoal – partenza notturna <span class="hotel-nights">· 3 notti · €27/notte</span></span></div>
+          </div>
+        </div>
+
+        <!-- 24 agosto -->
+        <div class="day-card" data-dest="lencos" data-volo="true">
+          <div class="day-header" onclick="toggleDay(this)">
+            <div class="day-dot">🏜️</div>
+            <div class="day-meta">
+              <div class="day-date">24 Agosto</div>
+              <div class="day-title">Salvador → São Luís → Santo Amaro · Ibis rossi</div>
+              <div class="day-pills"><span class="pill pill-volo">Volo</span><span class="pill pill-warn">Sveglia 03:30</span></div>
+            </div>
+            <div class="day-chevron">▼</div>
+          </div>
+          <div class="day-body">
+            <div class="flight-box">
+              <div class="f-leg">
+                <div class="f-city"><div class="f-city-name">SSA</div><div class="f-city-time">05:35</div></div>
+                <div class="f-mid"><span class="f-mid-code">LA 3811</span><div class="f-mid-line">──✈──</div></div>
+                <div class="f-city right"><div class="f-city-name">BSB</div><div class="f-city-time">07:35</div></div>
+              </div>
+              <div class="f-scalo">Scalo Brasilia · 1h10</div>
+              <div class="f-leg">
+                <div class="f-city"><div class="f-city-name">BSB</div><div class="f-city-time">08:45</div></div>
+                <div class="f-mid"><span class="f-mid-code">LA 3804</span><div class="f-mid-line">──✈──</div></div>
+                <div class="f-city right"><div class="f-city-name">SLZ</div><div class="f-city-time">11:10</div></div>
+              </div>
+            </div>
+            <div class="alert-box orange"><div class="alert-title">🧠 Brief</div>Sveglia ~03:30 · Giornata lunghissima · Acqua e snack con sé</div>
+            <div class="body-text">Van privato ~4 ore verso Santo Amaro do Maranhão.</div>
+            <div class="alert-box blue">
+              <div class="alert-title">🏜️ I Lençóis Maranhenses</div>
+              Non è un deserto: piove molto → si formano lagune d'acqua dolce tra dune bianchissime. Puoi camminare su dune tipo Sahara e tuffarti in acqua cristallina.
+            </div>
+            <div class="body-text"><strong>Pomeriggio – Primeira Cruz:</strong> mangrovie e ibis scarlatti al tramonto. 🔴</div>
+            <div class="cost-list">
+              <div class="cost-row">
+                <div><div class="cost-name">Van São Luís → Santo Amaro</div><div class="cost-sub">1750 BRL tot. · ~4 ore · cassa comune</div></div>
+                <div class="cost-price"><div class="cost-brl">175 BRL</div><div class="cost-eur">€30</div></div>
+              </div>
+              <div class="cost-row">
+                <div><div class="cost-name">Primeira Cruz – ibis rossi</div><div class="cost-sub">Transfer + 2 barche · cassa comune</div></div>
+                <div class="cost-price"><div class="cost-brl">320 BRL</div><div class="cost-eur">€54</div></div>
+              </div>
+            </div>
+            <div class="hotel-row">🛏️ <span><strong>Hotel:</strong> Casa do Maro, Santo Amaro <span class="hotel-nights">· 2 notti · €19,15/notte</span></span></div>
+          </div>
+        </div>
+
+        <!-- 25 agosto -->
+        <div class="day-card" data-dest="lencos">
+          <div class="day-header" onclick="toggleDay(this)">
+            <div class="day-dot">💎</div>
+            <div class="day-meta">
+              <div class="day-date">25 Agosto</div>
+              <div class="day-title">Circuito Betânia + Lagoa Andorinha di notte</div>
+              <div class="day-pills"><span class="pill pill-tour">2 escursioni</span></div>
+            </div>
+            <div class="day-chevron">▼</div>
+          </div>
+          <div class="day-body">
+            <div class="sub-heading">🌊 Circuito Betânia</div>
+            <div class="act-list">
+              <div class="act-item"><span class="act-icon">🏔️</span><div class="act-text">Dune alte, lagune grandi e profonde. Colori dal turchese al verde smeraldo.</div></div>
+              <div class="act-item"><span class="act-icon">🤿</span><div class="act-text">Bagni in acqua limpida senza onde. Silenzio totale.</div></div>
+            </div>
+            <div class="cost-list">
+              <div class="cost-row">
+                <div><div class="cost-name">Circuito Betânia (2800 ÷ 10)</div><div class="cost-sub">2 camionette · cassa comune</div></div>
+                <div class="cost-price"><div class="cost-brl">280 BRL</div><div class="cost-eur">€47</div></div>
+              </div>
+            </div>
+            <div class="sub-heading">🌙 Lagoa Andorinha di notte</div>
+            <div class="body-text">Le dune diventano argento sotto la luna. Cielo tra i più limpidi del Brasile – stelle impressionanti. <strong>Uno dei momenti più memorabili del viaggio.</strong></div>
+            <div class="cost-list">
+              <div class="cost-row">
+                <div><div class="cost-name">Andorinha notturna (1800 ÷ 10)</div><div class="cost-sub">2 camionette · cassa comune</div></div>
+                <div class="cost-price"><div class="cost-brl">180 BRL</div><div class="cost-eur">€31</div></div>
+              </div>
+            </div>
+            <div class="hotel-row">🛏️ <span><strong>Hotel:</strong> Casa do Maro, Santo Amaro <span class="hotel-nights">· 2 notti · €19,15/notte</span></span></div>
+          </div>
+        </div>
+
+        <!-- 26 agosto -->
+        <div class="day-card" data-dest="lencos">
+          <div class="day-header" onclick="toggleDay(this)">
+            <div class="day-dot">🌍</div>
+            <div class="day-meta">
+              <div class="day-date">26 Agosto</div>
+              <div class="day-title">Circuito Emendadas – Il panorama iconico</div>
+              <div class="day-pills"><span class="pill pill-tour">Escursione</span></div>
+            </div>
+            <div class="day-chevron">▼</div>
+          </div>
+          <div class="day-body">
+            <div class="act-list">
+              <div class="act-item"><span class="act-icon">🔗</span><div class="act-text">Lagune collegate – dall'alto una sequenza infinita di acqua e sabbia.</div></div>
+              <div class="act-item"><span class="act-icon">⛰️</span><div class="act-text">Trekking su creste di dune. Ogni salita svela un panorama più grande.</div></div>
+            </div>
+            <div class="cost-list">
+              <div class="cost-row">
+                <div><div class="cost-name">Circuito Emendadas</div><div class="cost-sub">2700 BRL · 2 camionette · cassa comune</div></div>
+                <div class="cost-price"><div class="cost-brl">270 BRL</div><div class="cost-eur">€46</div></div>
+              </div>
+              <div class="cost-row">
+                <div><div class="cost-name">Trasferimento a Barreirinhas</div><div class="cost-sub">1350 BRL tot. · van 14 posti · cassa comune</div></div>
+                <div class="cost-price"><div class="cost-brl">135 BRL</div><div class="cost-eur">€23</div></div>
+              </div>
+            </div>
+            <div class="hotel-row">🛏️ <span><strong>Hotel:</strong> Casa Morada do Sol, Barreirinhas <span class="hotel-nights">· 1 notte · €16/notte</span></span></div>
+          </div>
+        </div>
+
+        <!-- 27 agosto -->
+        <div class="day-card" data-dest="lencos">
+          <div class="day-header" onclick="toggleDay(this)">
+            <div class="day-dot">📸</div>
+            <div class="day-meta">
+              <div class="day-date">27 Agosto</div>
+              <div class="day-title">Lagoa Bonita → São Luís</div>
+              <div class="day-pills"><span class="pill pill-tour">Ultima escursione</span></div>
+            </div>
+            <div class="day-chevron">▼</div>
+          </div>
+          <div class="day-body">
+            <div class="act-list">
+              <div class="act-item"><span class="act-icon">⛰️</span><div class="act-text"><strong>Duna ripida</strong> con corda – salita spettacolare.</div></div>
+              <div class="act-item"><span class="act-icon">📸</span><div class="act-text">Vista su più lagune – luce perfetta al tramonto.</div></div>
+              <div class="act-item"><span class="act-icon">✨</span><div class="act-text"><strong>La chiusura perfetta del viaggio.</strong></div></div>
+            </div>
+            <div class="cost-list">
+              <div class="cost-row">
+                <div><div class="cost-name">Lagoa Bonita (2300 ÷ 10)</div><div class="cost-sub">2 camionette fuoristrada · cassa comune</div></div>
+                <div class="cost-price"><div class="cost-brl">230 BRL</div><div class="cost-eur">€39</div></div>
+              </div>
+              <div class="cost-row">
+                <div><div class="cost-name">Trasferimento a São Luís</div><div class="cost-sub">1750 BRL tot. · van 14 posti · cassa comune</div></div>
+                <div class="cost-price"><div class="cost-brl">175 BRL</div><div class="cost-eur">€30</div></div>
+              </div>
+            </div>
+            <div class="body-text"><strong>Rientro a São Luís</strong> – centro storico UNESCO (azulejos portoghesi).</div>
+            <div class="hotel-row">🛏️ <span><strong>Hotel:</strong> Litoranea Praya Hotel, São Luís <span class="hotel-nights">· 1 notte · €30/notte</span></span></div>
+          </div>
+        </div>
+
+        <!-- 28 agosto -->
+        <div class="day-card" data-dest="transito" data-volo="true">
+          <div class="day-header" onclick="toggleDay(this)">
+            <div class="day-dot">🏠</div>
+            <div class="day-meta">
+              <div class="day-date">28 Agosto</div>
+              <div class="day-title">São Luís → Milano Malpensa</div>
+              <div class="day-pills"><span class="pill pill-volo">Volo rientro</span></div>
+            </div>
+            <div class="day-chevron">▼</div>
+          </div>
+          <div class="day-body">
+            <div class="flight-box">
+              <div class="f-leg">
+                <div class="f-city"><div class="f-city-name">SLZ</div><div class="f-city-time">11:35</div></div>
+                <div class="f-mid"><span class="f-mid-code">LA 3213 · 3h30</span><div class="f-mid-line">──✈──</div></div>
+                <div class="f-city right"><div class="f-city-name">GRU</div><div class="f-city-time">15:05</div></div>
+              </div>
+              <div class="f-scalo">Scalo San Paolo · 3h00</div>
+              <div class="f-leg">
+                <div class="f-city"><div class="f-city-name">GRU</div><div class="f-city-time">18:05</div></div>
+                <div class="f-mid"><span class="f-mid-code">LA 8072 · 12h10</span><div class="f-mid-line">──✈──</div></div>
+                <div class="f-city right"><div class="f-city-name">MXP</div><div class="f-city-time">10:15+1</div></div>
+              </div>
+            </div>
+            <div class="alert-box orange"><div class="alert-title">🧠 Brief</div>Ultimi souvenir prima · Aeroporto con anticipo · Volo lungo → dormire</div>
+          </div>
+        </div>
+
+        <!-- 29 agosto -->
+        <div class="day-card" data-dest="transito">
+          <div class="day-header" onclick="toggleDay(this)">
+            <div class="day-dot">🎉</div>
+            <div class="day-meta">
+              <div class="day-date">29 Agosto – Venerdì</div>
+              <div class="day-title">Arrivo in Italia ✨</div>
+            </div>
+            <div class="day-chevron">▼</div>
+          </div>
+          <div class="day-body">
+            <div class="body-text">Arrivo a <strong>Milano Malpensa alle 10:15</strong>. Fine viaggio ✨</div>
+          </div>
+        </div>
+
+      </div><!-- end day-list -->
+    </div>
+
+    <!-- ════ VOLI ════ -->
+    <div class="section" id="s-voli">
+      <div class="sec-header">
+        <div class="sec-title">✈️ Tutti i voli</div>
+        <div class="sec-sub">10 voli totali · Compagnia LATAM · San Paolo (GRU) hub su tutti i voli interni.</div>
+      </div>
+      <div class="flight-card">
+        <div class="flight-card-head">✈️ 14 Agosto – Partenza Italia</div>
+        <div class="flight-card-body">
+          <div class="volo-leg"><div><div class="volo-city">MXP</div><span class="volo-time">13:00</span></div><div class="volo-arrow">→</div><div style="text-align:center"><div class="volo-num">LA 8073 · 12h</div></div><div class="volo-arrow">→</div><div style="text-align:right"><div class="volo-city">GRU</div><span class="volo-time">20:00</span></div></div>
+          <div class="volo-scalo">Scalo San Paolo · 3h05</div>
+          <div class="volo-leg"><div><div class="volo-city">GRU</div><span class="volo-time">23:05</span></div><div class="volo-arrow">→</div><div style="text-align:center"><div class="volo-num">LA 3352 · 1h</div></div><div class="volo-arrow">→</div><div style="text-align:right"><div class="volo-city">GIG</div><span class="volo-time">00:05+1</span></div></div>
+        </div>
+      </div>
+      <div class="flight-card">
+        <div class="flight-card-head">⚠️ 19 Agosto – Rio → Foz do Iguaçu</div>
+        <div class="flight-card-body">
+          <div class="volo-leg"><div><div class="volo-city">SDU</div><span class="volo-time">06:00</span></div><div class="volo-arrow">→</div><div style="text-align:center"><div class="volo-num">LA 3793</div></div><div class="volo-arrow">→</div><div style="text-align:right"><div class="volo-city">BSB</div><span class="volo-time">07:50</span></div></div>
+          <div class="volo-scalo warn">⚠️ Scalo Brasilia: 35 min – STRETTISSIMO</div>
+          <div class="volo-leg"><div><div class="volo-city">BSB</div><span class="volo-time">08:25</span></div><div class="volo-arrow">→</div><div style="text-align:center"><div class="volo-num">LA 3460</div></div><div class="volo-arrow">→</div><div style="text-align:right"><div class="volo-city">IGU</div><span class="volo-time">10:40</span></div></div>
+        </div>
+      </div>
+      <div class="flight-card">
+        <div class="flight-card-head">✈️ 21 Agosto – Foz do Iguaçu → Salvador</div>
+        <div class="flight-card-body">
+          <div class="volo-leg"><div><div class="volo-city">IGU</div><span class="volo-time">19:40</span></div><div class="volo-arrow">→</div><div style="text-align:center"><div class="volo-num">LA 3205</div></div><div class="volo-arrow">→</div><div style="text-align:right"><div class="volo-city">GRU</div><span class="volo-time">21:25</span></div></div>
+          <div class="volo-scalo">Scalo San Paolo · 2h05</div>
+          <div class="volo-leg"><div><div class="volo-city">GRU</div><span class="volo-time">23:30</span></div><div class="volo-arrow">→</div><div style="text-align:center"><div class="volo-num">LA 4674</div></div><div class="volo-arrow">→</div><div style="text-align:right"><div class="volo-city">SSA</div><span class="volo-time">01:50+1</span></div></div>
+        </div>
+      </div>
+      <div class="flight-card">
+        <div class="flight-card-head">✈️ 24 Agosto – Salvador → São Luís</div>
+        <div class="flight-card-body">
+          <div class="volo-leg"><div><div class="volo-city">SSA</div><span class="volo-time">05:35</span></div><div class="volo-arrow">→</div><div style="text-align:center"><div class="volo-num">LA 3811</div></div><div class="volo-arrow">→</div><div style="text-align:right"><div class="volo-city">BSB</div><span class="volo-time">07:35</span></div></div>
+          <div class="volo-scalo">Scalo Brasilia · 1h10</div>
+          <div class="volo-leg"><div><div class="volo-city">BSB</div><span class="volo-time">08:45</span></div><div class="volo-arrow">→</div><div style="text-align:center"><div class="volo-num">LA 3804</div></div><div class="volo-arrow">→</div><div style="text-align:right"><div class="volo-city">SLZ</div><span class="volo-time">11:10</span></div></div>
+        </div>
+      </div>
+      <div class="flight-card">
+        <div class="flight-card-head">🏠 28 Agosto – Rientro in Italia</div>
+        <div class="flight-card-body">
+          <div class="volo-leg"><div><div class="volo-city">SLZ</div><span class="volo-time">11:35</span></div><div class="volo-arrow">→</div><div style="text-align:center"><div class="volo-num">LA 3213 · 3h30</div></div><div class="volo-arrow">→</div><div style="text-align:right"><div class="volo-city">GRU</div><span class="volo-time">15:05</span></div></div>
+          <div class="volo-scalo">Scalo San Paolo · 3h00</div>
+          <div class="volo-leg"><div><div class="volo-city">GRU</div><span class="volo-time">18:05</span></div><div class="volo-arrow">→</div><div style="text-align:center"><div class="volo-num">LA 8072 · 12h10</div></div><div class="volo-arrow">→</div><div style="text-align:right"><div class="volo-city">MXP</div><span class="volo-time">10:15+1</span></div></div>
+        </div>
+      </div>
+      <div style="padding:0 12px 8px;">
+        <div class="alert-box red"><div class="alert-title">⚠️ Giorni critici</div><strong>19 ago</strong> – Sveglia 03:30 · Scalo 35 min a Brasilia<br><strong>21 ago</strong> – Giornata piena + volo notturno<br><strong>24 ago</strong> – Sveglia 03:30 + van 4 ore</div>
+      </div>
+    </div>
+
+    <!-- ════ ESCURSIONI ════ -->
+    <div class="section" id="s-escursioni">
+      <div class="sec-header">
+        <div class="sec-title">🗺️ Budget viaggio</div>
+        <div class="sec-sub">Dati da file Excel Elisabetta · Cambio: 1 € ≈ 6 BRL</div>
+      </div>
+
+      <!-- HOTEL -->
+      <div class="budget-card">
+        <div class="budget-card-head">🏨 Hotel – cassa comune</div>
+        <div class="budget-row-m"><div><div class="b-name">Augusto's Rio Copa Hotel</div><div class="b-dest">🌆 Rio · 5 notti × €36</div></div><div class="b-price">€180</div></div>
+        <div class="budget-row-m"><div><div class="b-name">Pousada Caroline</div><div class="b-dest">🌊 Iguazù · 2 notti × €18</div></div><div class="b-price">€36</div></div>
+        <div class="budget-row-m"><div><div class="b-name">Hotel Cruz do Pascoal</div><div class="b-dest">🏠 Salvador · 3 notti × €27</div></div><div class="b-price">€81</div></div>
+        <div class="budget-row-m"><div><div class="b-name">Casa do Maro</div><div class="b-dest">🏜️ Santo Amaro · 2 notti × €19,15</div></div><div class="b-price">€38,30</div></div>
+        <div class="budget-row-m"><div><div class="b-name">Casa Morada do Sol</div><div class="b-dest">🏜️ Barreirinhas · 1 notte × €16</div></div><div class="b-price">€16</div></div>
+        <div class="budget-row-m"><div><div class="b-name">Litoranea Praya Hotel</div><div class="b-dest">🏜️ São Luís · 1 notte × €30</div></div><div class="b-price">€30</div></div>
+        <div class="budget-total-row"><span class="bt-label">Subtotale hotel</span><span class="bt-amount">€381,30</span></div>
+      </div>
+
+      <!-- TRANSFER -->
+      <div class="budget-card">
+        <div class="budget-card-head">🚐 Transfer – cassa comune</div>
+        <div class="budget-row-m"><div><div class="b-name">Transfer aeroporto Rio (a/r)</div><div class="b-dest">14 ago · 420 BRL a tratta</div></div><div class="b-price">€14</div></div>
+        <div class="budget-row-m"><div><div class="b-name">Transfer aeroporto Iguazù</div><div class="b-dest">19 ago · 55 BRL/pax/tratta</div></div><div class="b-price">€17</div></div>
+        <div class="budget-row-m"><div><div class="b-name">Transfer cascate lato argentino</div><div class="b-dest">20 ago · 150 BRL/pax</div></div><div class="b-price">€23</div></div>
+        <div class="budget-row-m"><div><div class="b-name">Transfer aeroporto Salvador (a/r)</div><div class="b-dest">21 ago · 350 BRL a tratta</div></div><div class="b-price">€12</div></div>
+        <div class="budget-row-m"><div><div class="b-name">Van São Luís → Santo Amaro</div><div class="b-dest">24 ago · 1750 BRL tot.</div></div><div class="b-price">€30</div></div>
+        <div class="budget-row-m"><div><div class="b-name">Trasferimento a Barreirinhas</div><div class="b-dest">26 ago · 1350 BRL tot.</div></div><div class="b-price">€23</div></div>
+        <div class="budget-row-m"><div><div class="b-name">Trasferimento a São Luís</div><div class="b-dest">27 ago · 1750 BRL tot.</div></div><div class="b-price">€30</div></div>
+        <div class="budget-total-row"><span class="bt-label">Subtotale transfer</span><span class="bt-amount">€149</span></div>
+      </div>
+
+      <!-- ESCURSIONI + CENE -->
+      <div class="budget-card">
+        <div class="budget-card-head">🗺️ Escursioni e cene – cassa comune</div>
+        <div class="budget-row-m"><div><div class="b-name">City Tour 8h + Pan di Zucchero</div><div class="b-dest">🌆 Rio · 16 ago</div></div><div class="b-price">€112</div></div>
+        <div class="budget-row-m"><div><div class="b-name">Walking Tour 6h Rio storica</div><div class="b-dest">🌆 Rio · 17 ago</div></div><div class="b-price">€15</div></div>
+        <div class="budget-row-m"><div><div class="b-name">Favela Rocinha</div><div class="b-dest">🌆 Rio · 18 ago</div></div><div class="b-price">€29</div></div>
+        <div class="budget-row-m"><div><div class="b-name">Cascate lato brasiliano</div><div class="b-dest">🌊 Iguazù · 19 ago</div></div><div class="b-price">€52</div></div>
+        <div class="budget-row-m"><div><div class="b-name">Cena Picanha – Pousada Caroline</div><div class="b-dest">🌊 Iguazù · 19 ago</div></div><div class="b-price">€17,50</div></div>
+        <div class="budget-row-m"><div><div class="b-name">Cascate lato argentino (ingresso + guida)</div><div class="b-dest">🌊 Iguazù · 20 ago</div></div><div class="b-price">€53</div></div>
+        <div class="budget-row-m"><div><div class="b-name">Cena pesce – Pousada Caroline</div><div class="b-dest">🌊 Iguazù · 20 ago</div></div><div class="b-price">€17,50</div></div>
+        <div class="budget-row-m"><div><div class="b-name">Ciudad del Este Paraguay</div><div class="b-dest">🇵🇾 Paraguay · 21 ago</div></div><div class="b-price">€26</div></div>
+        <div class="budget-row-m"><div><div class="b-name">City Tour Salvador</div><div class="b-dest">🏠 Salvador · 22 ago</div></div><div class="b-price">€22</div></div>
+        <div class="budget-row-m"><div><div class="b-name">Quilombo Quingoma</div><div class="b-dest">🏠 Salvador · 23 ago</div></div><div class="b-price">€47</div></div>
+        <div class="budget-row-m"><div><div class="b-name">Primeira Cruz – ibis rossi</div><div class="b-dest">🏜️ Lençóis · 24 ago</div></div><div class="b-price">€54</div></div>
+        <div class="budget-row-m"><div><div class="b-name">Circuito Betânia</div><div class="b-dest">🏜️ Lençóis · 25 ago</div></div><div class="b-price">€47</div></div>
+        <div class="budget-row-m"><div><div class="b-name">Lagoa Andorinha notturna</div><div class="b-dest">🏜️ Lençóis · 25 ago</div></div><div class="b-price">€31</div></div>
+        <div class="budget-row-m"><div><div class="b-name">Circuito Emendadas</div><div class="b-dest">🏜️ Lençóis · 26 ago</div></div><div class="b-price">€46</div></div>
+        <div class="budget-row-m"><div><div class="b-name">Lagoa Bonita</div><div class="b-dest">🏜️ Lençóis · 27 ago</div></div><div class="b-price">€39</div></div>
+        <div class="budget-total-row"><span class="bt-label">Subtotale escursioni e cene</span><span class="bt-amount">€608</span></div>
+      </div>
+
+      <!-- RIEPILOGO CASSA -->
+      <div class="budget-card">
+        <div class="budget-row-m" style="background:rgba(0,53,128,0.04)"><div><div class="b-name">🏨 Hotel</div></div><div class="b-price" style="font-size:0.9rem">€381,30</div></div>
+        <div class="budget-row-m"><div><div class="b-name">🚐 Transfer</div></div><div class="b-price" style="font-size:0.9rem">€149</div></div>
+        <div class="budget-row-m" style="background:rgba(0,53,128,0.04)"><div><div class="b-name">🗺️ Escursioni e cene</div></div><div class="b-price" style="font-size:0.9rem">€608</div></div>
+        <div class="budget-total-row" style="border-top:2px solid rgba(0,53,128,0.25)"><span class="bt-label" style="font-size:0.85rem;font-weight:900">CASSA COMUNE / PAX</span><span class="bt-amount" style="font-size:1.25rem">€1.138,30</span></div>
+      </div>
+
+      <!-- GRAN AVENTURA + TOTALE -->
+      <div class="budget-card">
+        <div class="budget-card-head">⭕ Fuori cassa – pagamento individuale</div>
+        <div class="budget-row-m"><div><div class="b-name">Gommone Gran Aventura</div><div class="b-dest">🌊 Iguazù · 20 ago · lo faranno tutti · 420 BRL/pax</div></div><div class="b-price opt">€72</div></div>
+        <div class="budget-total-row" style="background:rgba(0,53,128,0.08);border-top:2px solid rgba(0,53,128,0.2)"><span class="bt-label" style="font-size:0.85rem;font-weight:900">TOTALE PREVISTO / PAX</span><span class="bt-amount" style="font-size:1.35rem">€1.210,30</span></div>
+      </div>
+
+      <!-- ALTRI OPZIONALI -->
+      <div class="budget-card">
+        <div class="budget-card-head">🎯 Altri opzionali (conf. entro 05/08)</div>
+        <div class="budget-row-m"><div><div class="b-name">Elicottero 10 min</div><div class="b-dest">🌊 Iguazù · 19 ago</div></div><div class="b-price opt">€118</div></div>
+        <div class="budget-row-m"><div><div class="b-name">Parco degli Uccelli</div><div class="b-dest">🌊 Iguazù · 19 ago</div></div><div class="b-price opt">€20</div></div>
+        <div class="budget-row-m"><div><div class="b-name">City Tour Foz do Iguaçu</div><div class="b-dest">🌊 Iguazù · 21 ago</div></div><div class="b-price opt">€42</div></div>
+      </div>
+    </div>
+
+    <!-- ════ INFO ════ -->
+    <div class="section" id="s-info">
+      <div class="sec-header"><div class="sec-title">ℹ️ Info pratiche</div></div>
+      <div class="info-grid">
+        <div class="info-card-m">
+          <div class="info-card-head">📄 Documenti</div>
+          <div class="info-item"><span class="lbl">Passaporto</span><span class="val">Validità ≥ 6 mesi, 1–2 pag. libere</span></div>
+          <div class="info-item"><span class="lbl">Visto</span><span class="val">Non richiesto (italiani)</span></div>
+          <div class="info-item"><span class="lbl">Pratici</span><span class="val">Fotocopia docs + 4 foto tessera · scansione su telefono · stampare assicurazione</span></div>
+        </div>
+        <div class="info-card-m">
+          <div class="info-card-head">🔌 Corrente elettrica</div>
+          <div class="info-item"><span class="lbl">Presa</span><span class="val">Tipo N – adattatore universale obbligatorio</span></div>
+          <div class="info-item"><span class="lbl">Rio</span><span class="val">Spesso 127V</span></div>
+          <div class="info-item"><span class="lbl">Salvador</span><span class="val">Spesso 220V</span></div>
+          <div class="info-item"><span class="lbl">Maranhão</span><span class="val">Generalmente 220V</span></div>
+          <div class="info-item"><span class="lbl">⚠️</span><span class="val">Phon/piastra: usare quelli degli hotel</span></div>
+        </div>
+        <div class="info-card-m">
+          <div class="info-card-head">💰 Soldi e sicurezza</div>
+          <div class="info-item"><span class="lbl">Regola</span><span class="val">Dividere i soldi in più posti</span></div>
+          <div class="info-item"><span class="lbl">Gioielli</span><span class="val">Non indossarli, nessun oggetto di valore in vista</span></div>
+          <div class="info-item"><span class="lbl">Zaino</span><span class="val">Sempre davanti</span></div>
+          <div class="info-item"><span class="lbl">La sera</span><span class="val">Solo taxi, mai a piedi da soli</span></div>
+          <div class="info-item"><span class="lbl">⚠️</span><span class="val">Attenzione speciale a Rio e Salvador</span></div>
+        </div>
+        <div class="info-card-m">
+          <div class="info-card-head">📱 Telefono e eSIM</div>
+          <div class="info-item"><span class="lbl">Consiglio</span><span class="val">eSIM – più semplice di tutto</span></div>
+          <div class="info-item"><span class="lbl">App</span><span class="val">Airalo o Holafly</span></div>
+          <div class="info-item"><span class="lbl">Wi-Fi</span><span class="val">Non farci affidamento</span></div>
+        </div>
+        <div class="info-card-m">
+          <div class="info-card-head">🎯 Voli interni</div>
+          <div class="info-item"><span class="lbl">Bagaglio a mano</span><span class="val">Max 8 kg</span></div>
+          <div class="info-item"><span class="lbl">Aeroporto</span><span class="val">2 ore prima</span></div>
+          <div class="info-item"><span class="lbl">Check-in</span><span class="val">Online appena possibile</span></div>
+          <div class="info-item"><span class="lbl">Powerbank</span><span class="val">SOLO bagaglio a mano</span></div>
+        </div>
+        <div class="info-card-m">
+          <div class="info-card-head">⚠️ Errori da evitare</div>
+          <div class="info-item"><span class="lbl">🧳</span><span class="val">Valigia troppo grande</span></div>
+          <div class="info-item"><span class="lbl">💍</span><span class="val">Oggetti di valore in vista</span></div>
+          <div class="info-item"><span class="lbl">☀️</span><span class="val">Sottovalutare sole e caldo</span></div>
+          <div class="info-item"><span class="lbl">📱</span><span class="val">Non proteggere elettronica dalla sabbia</span></div>
+        </div>
+      </div>
+      <div style="height:8px;"></div>
+    </div>
+
+    <!-- ════ BAGAGLI ════ -->
+    <div class="section" id="s-bagagli">
+      <div class="sec-header">
+        <div class="sec-title">🎒 Checklist bagagli</div>
+        <div class="sec-sub">Viaggio itinerante → bagaglio compatto. Meglio zaino o trolley leggero.</div>
+      </div>
+      <div class="check-group-m">
+        <div class="check-group-head">🧳 Bagaglio a mano – SEMPRE con te</div>
+        <div class="check-item-m"><input type="checkbox" id="m1"><label for="m1">Cambio vestiti completo</label></div>
+        <div class="check-item-m"><input type="checkbox" id="m2"><label for="m2">Costume da bagno</label></div>
+        <div class="check-item-m"><input type="checkbox" id="m3"><label for="m3">Tutti i farmaci</label></div>
+        <div class="check-item-m"><input type="checkbox" id="m4"><label for="m4">Caricabatterie</label></div>
+        <div class="check-item-m"><input type="checkbox" id="m5"><label for="m5">Powerbank ⚡ (obbligatorio qui, non in stiva)</label></div>
+        <div class="check-item-m"><input type="checkbox" id="m6"><label for="m6">Custodia waterproof cellulare</label></div>
+        <div class="check-item-m"><input type="checkbox" id="m7"><label for="m7">Documenti originali e copie</label></div>
+      </div>
+      <div class="check-group-m">
+        <div class="check-group-head">👕 Abbigliamento</div>
+        <div class="check-item-m"><input type="checkbox" id="a1"><label for="a1">Magliette leggere (colori chiari)</label></div>
+        <div class="check-item-m"><input type="checkbox" id="a2"><label for="a2">Pantaloncini + pantaloni lunghi</label></div>
+        <div class="check-item-m"><input type="checkbox" id="a3"><label for="a3">Abiti lunghi (protezione zanzare)</label></div>
+        <div class="check-item-m"><input type="checkbox" id="a4"><label for="a4">1 felpa (la sera)</label></div>
+        <div class="check-item-m"><input type="checkbox" id="a5"><label for="a5">K-Way leggero (cascate!)</label></div>
+        <div class="check-item-m"><input type="checkbox" id="a6"><label for="a6">Biancheria intima</label></div>
+        <div class="check-item-m"><input type="checkbox" id="a7"><label for="a7">Costumi (almeno 2)</label></div>
+        <div class="check-item-m"><input type="checkbox" id="a8"><label for="a8">Telo mare microfibra</label></div>
+      </div>
+      <div class="check-group-m">
+        <div class="check-group-head">👟 Scarpe</div>
+        <div class="check-item-m"><input type="checkbox" id="s1"><label for="s1">Sandali bagnabili (fondamentali Lençóis)</label></div>
+        <div class="check-item-m"><input type="checkbox" id="s2"><label for="s2">Scarpe da ginnastica comode</label></div>
+        <div class="check-item-m"><input type="checkbox" id="s3"><label for="s3">Infradito / ciabatte</label></div>
+      </div>
+      <div class="check-group-m">
+        <div class="check-group-head">⚙️ Accessori</div>
+        <div class="check-item-m"><input type="checkbox" id="t1"><label for="t1">Cappello per il sole</label></div>
+        <div class="check-item-m"><input type="checkbox" id="t2"><label for="t2">Occhiali da sole</label></div>
+        <div class="check-item-m"><input type="checkbox" id="t3"><label for="t3">Crema solare SPF 50 + burro di cacao</label></div>
+        <div class="check-item-m"><input type="checkbox" id="t4"><label for="t4">Repellente zanzare DEET / icaridina</label></div>
+        <div class="check-item-m"><input type="checkbox" id="t5"><label for="t5">Adattatore corrente universale</label></div>
+        <div class="check-item-m"><input type="checkbox" id="t6"><label for="t6">Torcia (Lençóis di notte)</label></div>
+        <div class="check-item-m"><input type="checkbox" id="t7"><label for="t7">Portadocumenti / marsupio antiscippo</label></div>
+        <div class="check-item-m"><input type="checkbox" id="t8"><label for="t8">Zainetto piccolo waterproof</label></div>
+        <div class="check-item-m"><input type="checkbox" id="t9"><label for="t9">Sacchetto impermeabile</label></div>
+        <div class="check-item-m"><input type="checkbox" id="t10"><label for="t10">Salviette umidificate</label></div>
+        <div class="check-item-m"><input type="checkbox" id="t11"><label for="t11">Beauty case</label></div>
+      </div>
+      <div class="check-group-m">
+        <div class="check-group-head">💊 Farmaci</div>
+        <div class="check-item-m"><input type="checkbox" id="f1"><label for="f1">Amuchina / disinfettante mani</label></div>
+        <div class="check-item-m"><input type="checkbox" id="f2"><label for="f2">Antibiotico ad ampio spettro</label></div>
+        <div class="check-item-m"><input type="checkbox" id="f3"><label for="f3">Normix + fermenti lattici</label></div>
+        <div class="check-item-m"><input type="checkbox" id="f4"><label for="f4">Antidiarroico</label></div>
+        <div class="check-item-m"><input type="checkbox" id="f5"><label for="f5">Antistaminico</label></div>
+        <div class="check-item-m"><input type="checkbox" id="f6"><label for="f6">Antinfiammatorio + analgesico</label></div>
+        <div class="check-item-m"><input type="checkbox" id="f7"><label for="f7">Antipiretico</label></div>
+        <div class="check-item-m"><input type="checkbox" id="f8"><label for="f8">Cerotti, garze, disinfettante</label></div>
+        <div class="check-item-m"><input type="checkbox" id="f9"><label for="f9">Cerotti Compeed (vesciche Lençóis)</label></div>
+        <div class="check-item-m"><input type="checkbox" id="f10"><label for="f10">Pillole / gomme mal d'aereo</label></div>
+        <div class="check-item-m"><input type="checkbox" id="f11"><label for="f11">Sali minerali</label></div>
+        <div class="check-item-m"><input type="checkbox" id="f12"><label for="f12">Crema doposole</label></div>
+      </div>
+      <div style="height:8px;"></div>
+    </div>
+
+  </div><!-- end scroll-area -->
+
+  <!-- BOTTOM NAV -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" id="nav-itinerario" onclick="showSection('itinerario')">
+      <span class="nav-icon">📅</span><span class="nav-label">Itinerario</span>
+    </button>
+    <button class="nav-item" id="nav-voli" onclick="showSection('voli')">
+      <span class="nav-icon">✈️</span><span class="nav-label">Voli</span>
+    </button>
+    <button class="nav-item" id="nav-escursioni" onclick="showSection('escursioni')">
+      <span class="nav-icon">🗺️</span><span class="nav-label">Costi</span>
+    </button>
+    <button class="nav-item" id="nav-info" onclick="showSection('info')">
+      <span class="nav-icon">ℹ️</span><span class="nav-label">Info</span>
+    </button>
+    <button class="nav-item" id="nav-bagagli" onclick="showSection('bagagli')">
+      <span class="nav-icon">🎒</span><span class="nav-label">Bagagli</span>
+    </button>
+  </nav>
+</div>
+
+<script>
+  function showSection(id) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+    document.getElementById('s-' + id).classList.add('active');
+    document.getElementById('nav-' + id).classList.add('active');
+    document.getElementById('scrollArea').scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function toggleDay(header) {
+    const body = header.nextElementSibling;
+    const chevron = header.querySelector('.day-chevron');
+    body.classList.toggle('open');
+    chevron.classList.toggle('open');
+  }
+
+  function filterDest(dest, btn) {
+    document.querySelectorAll('.dest-chip').forEach(c => c.classList.remove('active-chip'));
+    btn.classList.add('active-chip');
+    document.querySelectorAll('.day-card').forEach(card => {
+      let show;
+      if (dest === 'all') {
+        show = true;
+      } else if (dest === 'transito') {
+        show = card.dataset.volo === 'true';
+      } else {
+        show = card.dataset.dest === dest;
+      }
+      card.classList.toggle('hidden', !show);
+      if (!show) {
+        card.querySelector('.day-body').classList.remove('open');
+        card.querySelector('.day-chevron').classList.remove('open');
+      }
+    });
+  }
+</script>
+</body>
+</html>
