@@ -175,7 +175,7 @@ MIT License — libero di usare, modificare e distribuire, anche per uso commerc
 
 ## Crediti / Credits
 
-Progetto nato da un'idea di **Mattia Dell'Era** e **Elisabetta Poli** per il gruppo Brasile 2026 di [Avventure nel Mondo](https://www.avventurenelmondo.it).
+Progetto nato da un'idea di **Mattia Dell'Era** e **Elisabetta Poli** per il gruppo Brasile 2026 di [Avventure nel Mondo](https://www.viaggiavventurenelmondo.it/).
 
 Costruito con HTML, CSS e JavaScript vanilla. Nessuna libreria esterna.
 
